@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>LGPacking Presentation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* Layout: fixed 1280x720 slide canvas scaled to fit the window (16:9), one slide visible at a time.
+   Single light look on purpose: the deck is projected, and the two swim lane pages are light. */
+:root{
+  --bg:#eef3f1; --card:#ffffff; --ink:#16231f; --muted:#64716c; --line:#dbe3e0;
+  --accent:#0d7a68; --accent-soft:#d6eee8; --deep:#0a4a40;
+  --old:#c0483c; --old-soft:#fbe4e1; --new:#1f8a4c; --new-soft:#dcf2e4; --warn:#c08410; --warn-soft:#fbefd2;
+  --f-head:"Bai Jamjuree","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,"Segoe UI",Tahoma,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#1d2a27;color:var(--ink);font:14px/1.5 var(--f-body)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
+
+/* section */
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px}
+h2{font-size:1.12rem;display:flex;align-items:center;gap:10px}
+h2 .n{width:32px;height:32px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start;min-width:0}
+.side.old{background:var(--old-soft)} .side.new{background:var(--new-soft)}
+.side h3{font-size:14px;display:flex;align-items:center;gap:8px}
+.side.old h3{color:var(--old)} .side.new h3{color:var(--new)}
+.badge{margin-left:auto;font:700 12px var(--f-head);border-radius:999px;padding:2px 10px;background:var(--card);color:var(--ink)}
+
+/* programs */
+.prog{background:var(--card);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.prog.paper{background:transparent;border:1.5px dashed var(--old)}
+.ph{display:flex;align-items:center;gap:10px}
+.ph .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none}
+.old .ph .ic{background:var(--old-soft);color:var(--old)} .new .ph .ic{background:var(--new-soft);color:var(--new)}
+.ph b{font:600 13.5px var(--f-head)}
+.fx{display:flex;flex-wrap:wrap;gap:6px}
+.f{display:flex;align-items:center;gap:5px;font-size:12px;border-radius:999px;padding:3px 10px 3px 6px}
+.f svg{width:15px;height:15px}
+.f.hand{background:var(--warn-soft)} .f.hand svg{color:var(--warn)}
+.f.auto{background:var(--accent-soft)} .f.auto svg{color:var(--accent)}
+.f.scan{background:var(--new-soft)} .f.scan svg{color:var(--new)}
+
+/* flow strips */
+.lane{display:grid;gap:8px}
+.lane h3{font-size:13.5px;display:flex;align-items:center;gap:8px}
+.lane.old h3{color:var(--old)} .lane.new h3{color:var(--new)}
+.strip{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:4px 2px;border-radius:12px;padding:12px 10px}
+.lane.old .strip{background:var(--old-soft)} .lane.new .strip{background:var(--new-soft)}
+.st{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;width:74px}
+.st .c{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);position:relative}
+.lane.old .st .c{color:var(--old)} .lane.new .st .c{color:var(--new)}
+.st .c .mk{position:absolute;right:-5px;top:-5px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--f-head);color:var(--card)}
+.mk.hand{background:var(--warn)} .mk.hand svg{width:11px;height:11px;stroke-width:2.4}
+.mk.lock{background:var(--old)}
+.st small{font-size:11.5px;line-height:1.3}
+.st .sys{font-size:10px;color:var(--muted)}
+.ar{color:var(--muted);opacity:.6;padding-top:12px}
+.ar svg{width:16px;height:16px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{width:14px;height:14px;border-radius:50%;display:grid;place-items:center}
+
+.remark{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:13.5px}
+.remark svg{color:var(--accent);margin-top:1px}
+.remark p{margin:0}
+.remark b{color:var(--accent)}
+
+/* locks */
+.cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cy{display:flex;align-items:center;gap:7px;font-size:12.5px;border-radius:999px;padding:5px 12px 5px 6px}
+.cy .ci{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--card)}
+.cy svg{width:15px;height:15px}
+.cy.r{background:var(--old-soft)} .cy.r svg{color:var(--old)}
+.cy.p{background:var(--warn-soft)} .cy.p svg{color:var(--warn)}
+.cy.g{background:var(--new-soft)} .cy.g svg{color:var(--new)}
+.cycle .ar{padding:0}
+.locks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lock{border:1px solid var(--line);border-left:4px solid var(--old);border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:10px}
+.lock .top{display:flex;align-items:center;gap:8px}
+.lock .ic{width:30px;height:30px;border-radius:8px;background:var(--old-soft);color:var(--old);display:grid;place-items:center}
+.lock .ic svg{width:17px;height:17px}
+.lock b{font:700 12px var(--f-head);color:var(--old)}
+.lock span{font:600 13px var(--f-head)}
+.lock em{font-style:normal;font-size:11px;color:var(--muted)}
+.lg{display:grid;gap:8px}
+.lgh{display:flex;align-items:center;gap:8px;font:700 14px var(--f-head)}
+.lgh small{font:500 12px var(--f-body);color:var(--muted)}
+.gi{width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.gi svg{width:16px;height:16px}
+.gi.pz{background:var(--warn-soft);color:var(--warn)}
+.gi.gy{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.locks.c3{grid-template-columns:repeat(3,1fr)}
+.duo{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;align-items:start}
+.duo .locks.c3{grid-template-columns:1fr 1fr}
+.sgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sg{display:grid;gap:8px;align-content:start;background:var(--bg);border-radius:12px;padding:8px}
+.sgh{display:flex;align-items:center;gap:6px;font:600 12.5px var(--f-head);color:var(--accent);padding:2px 2px 0}
+.sgh svg{width:15px;height:15px}
+.sg .lock{background:var(--card)}
+.lock.pz{border-left-color:var(--warn)}
+.lock.pz .ic{background:var(--warn-soft);color:var(--warn)}
+.lock.pz b{color:var(--warn)}
+.guards{display:flex;flex-wrap:wrap;gap:6px}
+.gd{display:flex;align-items:center;gap:6px;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 11px 4px 8px}
+.gd svg{width:15px;height:15px;color:var(--muted)}
+@media (max-width:760px){.locks.c3,.sgs,.duo,.duo .locks.c3{grid-template-columns:1fr}}
+
+
+
+/* deck */
+.deck{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;background:var(--bg);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.slide{position:absolute;inset:0;padding:28px 40px 44px;display:flex;flex-direction:column;gap:16px;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .35s ease}
+.sh{display:flex;align-items:center;gap:12px}
+.sh .n{width:40px;height:40px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center}
+.sh .n svg{width:22px;height:22px}
+.sh h2{font-size:26px}
+.brand{margin-left:auto;display:flex;align-items:center;gap:6px;font:700 14px var(--f-head);color:var(--accent)}
+.brand svg{width:18px;height:18px}
+.sb{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:grid;gap:14px;align-content:start}
+section.slide{border:0;border-radius:0}
+
+/* bigger type inside slides */
+.s-flow .sb{align-content:center;gap:22px}
+.s-flow .lane h3{font-size:16px}
+.s-flow .st{width:86px}
+.s-flow .ar{padding-top:18px}
+.s-flow .strip{flex-wrap:nowrap}
+.s-flow .st .c{width:56px;height:56px}
+.s-flow .st .c svg{width:24px;height:24px}
+.s-flow .st .c .mk{width:22px;height:22px;right:-4px;top:-4px;border:2px solid #fff}
+.s-flow .st .c .mk svg{width:11px;height:11px;stroke-width:2.2}
+.s-flow .key .mk{width:22px!important;height:22px!important;border:2px solid #fff}
+.s-flow .key .mk svg{width:11px!important;height:11px!important;stroke-width:2.2!important;color:#fff}
+.s-flow .key{font-size:14px}
+.s-flow .st small{font-size:13px}
+.s-flow .st .sys{font-size:11px}
+.s-flow .strip{padding:18px 14px}
+.s-prog .sb{align-content:center}
+.s-prog .ph b{font-size:15px}
+.s-prog .f{font-size:13px;padding:4px 11px 4px 7px}
+.s-prog .side h3{font-size:16px}
+.s-prog .remark{font-size:15px}
+.s-lock .sb{gap:16px;align-content:center}
+.s-lock .lock{padding:11px 12px}
+.s-lock .lock span{font-size:14.5px}
+.s-lock .lgh{font-size:16px}
+.s-lock .duo{grid-template-columns:1.15fr 1.35fr}
+.s-lock .lock span{white-space:nowrap}
+.s-lock .cy{font-size:14px}
+
+/* flow: compact lanes + facts row */
+.s-flow .sb{gap:12px;padding:16px 20px}
+.s-flow .strip{padding:10px 12px}
+.s-flow .st .c{width:48px;height:48px}
+.s-flow .st .c svg{width:22px;height:22px}
+.s-flow .ar{padding-top:14px}
+.s-flow .lane{gap:6px}
+.s-flow .lane h3 .key{margin-left:auto;display:flex;align-items:center;gap:6px;font:500 13px var(--f-body);color:var(--muted)}
+.s-flow .lane h3 .key + .badge{margin-left:10px}
+.s-flow .badge{font-size:13px;padding:3px 12px}
+.tbd{text-decoration:none;display:inline-block;min-width:26px;border-bottom:2px dashed currentColor;text-align:center;line-height:1.1}
+.facts{display:grid;grid-template-columns:1fr 1.25fr 1.1fr 1.3fr;gap:12px}
+.fc{background:var(--bg);border-radius:14px;padding:14px 16px;display:grid;gap:8px;align-content:start}
+.fc h4{margin:0;display:flex;align-items:center;gap:8px;font:700 16.5px var(--f-head)}
+.fc h4 svg{width:26px;height:26px;padding:5px;border-radius:8px;color:#fff;background:var(--accent)}
+.fc.res h4 svg{background:var(--deep)} .fc.dir h4 svg{background:var(--new)} .fc.ind h4 svg{background:var(--warn)}
+.fc ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.fc li{display:flex;gap:7px;align-items:flex-start;font-size:15px;line-height:1.4}
+.fc li svg{width:16px;height:16px;margin-top:2px;stroke-width:2.6}
+.fc.dir li svg{color:var(--new)} .fc.ind li svg{color:var(--warn)}
+.kpi{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:10px 12px}
+.kpi b{font:700 34px/1 var(--f-head);color:var(--accent);min-width:74px}
+.kpi span{font:600 13.5px/1.3 var(--f-head)}
+.kpi small{font:500 12px var(--f-body);color:var(--muted)}
+.eqs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.eq{display:grid;justify-items:center;gap:4px;text-align:center;font:600 12.5px/1.25 var(--f-head);background:var(--card);border-radius:10px;padding:10px 4px;white-space:nowrap}
+.eq span{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.eq.sm span svg{width:15px;height:15px}
+
+/* benefits */
+.s-ben .sb{gap:18px;align-content:center}
+.ben{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.bc{background:var(--bg);border-radius:16px;padding:18px 18px 16px;display:grid;gap:8px;align-content:start}
+.bc .bi{width:46px;height:46px;border-radius:13px;background:var(--accent);color:#fff;display:grid;place-items:center}
+.bc .bi svg{width:24px;height:24px}
+.bc b{font:700 18px var(--f-head)}
+.bc p{margin:0;font-size:14.5px;color:#3c4945;line-height:1.5}
+.outcome{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:var(--deep);color:#fff;border-radius:16px;padding:16px 20px;font:700 19px var(--f-head)}
+.outcome i{font-style:normal;color:#7fe0cc}
+.slide:not(.cover){background:radial-gradient(circle at 100% 0,#13705f 0,transparent 45%),radial-gradient(circle at 0 100%,#0d5a4d 0,transparent 40%),var(--deep)}
+.slide:not(.cover) .sh{position:relative;overflow:hidden;margin:-28px -40px 0;padding:0 40px;min-height:78px;background:transparent;color:#fff}
+.slide:not(.cover) .sh::before{content:"";position:absolute;right:150px;top:0;bottom:3px;width:360px;opacity:.13;
+  background:linear-gradient(90deg,#fff 0 34px,transparent 34px) 0 9px/100% 14px no-repeat,linear-gradient(90deg,#fff 0 34px,transparent 34px) 60px 32px/100% 14px no-repeat,linear-gradient(90deg,#fff 0 34px,transparent 34px) 120px 55px/100% 14px no-repeat,
+  linear-gradient(#ffffff55,#ffffff55) 0 9px/100% 14px no-repeat,linear-gradient(#ffffff55,#ffffff55) 60px 32px/100% 14px no-repeat,linear-gradient(#ffffff55,#ffffff55) 120px 55px/100% 14px no-repeat;border-radius:10px 0 0 10px}
+.slide:not(.cover) .sh .n{background:#fff;color:var(--deep);box-shadow:0 4px 12px #0003}
+.slide:not(.cover) .sh h2{color:#fff;letter-spacing:.005em}
+.slide:not(.cover) .brand{color:#bfe9df;position:relative}
+.slide:not(.cover) .sb{box-shadow:0 14px 40px #0006;border-color:#ffffff22}
+.s-flow .lane.old .st{width:68px}
+.s-flow .facts{margin-top:14px}
+/* balanced cards: title, then content spread evenly over the card height */
+.s-flow .fc{display:flex;flex-direction:column;gap:12px;padding:14px 16px 16px}
+.s-flow .fc h4{padding-bottom:10px;border-bottom:1px solid #dfe8e4}
+.s-flow .fc ul{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.s-flow .fc.res .kpi{flex:1}
+.s-flow .fc .eqs{flex:1;grid-auto-rows:1fr}
+.s-flow .fc .eq{align-content:center}
+.s-flow .st:has(small br){width:auto;min-width:68px}
+.s-flow .lane.old .ar{width:10px;overflow:visible}
+.s-flow .lane.old .ar svg{width:14px;height:14px}
+.s-flow .st small{line-height:1.25}
+.s-flow .lane.old .st .sys{white-space:nowrap;font-size:10px}
+.s-flow .sb{gap:8px!important;padding:12px 18px!important}
+.s-flow .strip{padding:8px 10px!important}
+.s-flow .st{gap:3px}
+.s-flow .st .c{width:44px!important;height:44px!important}
+.s-flow .ar{padding-top:12px!important}
+.s-flow .fc{padding:10px 14px;gap:6px}
+.s-flow .fc ul{gap:6px}
+.s-flow .fc li{font-size:14px}
+.s-flow .kpi{padding:6px 12px}
+.s-flow .kpi b{font-size:30px}
+.s-flow .eq{padding:6px 4px}
+.s-flow .eq span{width:30px;height:30px}
+/* diagram slides */
+.dia{padding:28px 24px 40px;gap:12px}
+.dia .sh{margin:-28px -24px 0!important;padding:0 40px!important}
+.dia iframe{box-shadow:0 14px 40px #0006;border-color:#ffffff22!important}
+.dia iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:14px;background:#fff}
+
+/* cover */
+.cover{background:var(--deep);color:#fff;padding:0;justify-content:center;align-items:flex-start}
+.cv-lanes{position:absolute;inset:0;display:grid;grid-template-rows:repeat(4,1fr);gap:10px;padding:40px 0 130px 52%;opacity:.16}
+.cv-lanes i{display:block;border-radius:22px 0 0 22px;background:linear-gradient(90deg,#fff 0 60px,transparent 60px),#ffffff22}
+.cv-lanes i:nth-child(2){margin-left:80px}.cv-lanes i:nth-child(3){margin-left:160px}.cv-lanes i:nth-child(4){margin-left:240px}
+.cv{position:relative;padding:0 80px;display:grid;gap:10px}
+.cv-logo{width:84px;height:84px;border-radius:22px;background:#fff;color:var(--deep);display:grid;place-items:center;margin-bottom:10px}
+.cv-logo svg{width:50px;height:50px}
+.cover h1{font-size:104px;line-height:1;letter-spacing:-.01em}
+.cv-sub{margin:6px 0 0;font:600 30px var(--f-head);color:#bfe9df}
+.cv-line{margin:0;font-size:20px;color:#e6f2ef;opacity:.85}
+.agenda{position:absolute;left:80px;bottom:46px;margin:0;padding:0;list-style:none;display:flex;gap:10px;flex-wrap:wrap;counter-reset:a}
+.agenda li{counter-increment:a;display:flex;align-items:center;gap:8px;font:600 14px var(--f-head);background:#ffffff1a;border:1px solid #ffffff33;border-radius:999px;padding:6px 14px 6px 8px}
+.agenda li::before{content:counter(a);width:22px;height:22px;border-radius:50%;background:#fff;color:var(--deep);display:grid;place-items:center;font-size:12px}
+.agenda svg{width:16px;height:16px}
+
+/* page number inside the slide */
+.pn{position:absolute;left:40px;bottom:12px;font:600 12px var(--f-head);color:#bfe9df;z-index:2;font-variant-numeric:tabular-nums;background:#ffffff14;border:1px solid #ffffff33;border-radius:999px;padding:1px 10px}
+.on-cover .pn{display:none}
+
+/* controls (outside the canvas, fade when idle) */
+.ctl{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:6px;z-index:10;transition:opacity .4s}
+.ctl button{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff44;background:#0f1b18cc;color:#fff;display:grid;place-items:center;cursor:pointer}
+.ctl button:hover{background:var(--accent)}
+.ctl button:disabled{opacity:.35;cursor:default;background:#0f1b18cc}
+.ctl button:focus-visible{outline:2px solid #7fe0cc;outline-offset:2px}
+.ctl svg{width:18px;height:18px}
+body.idle .ctl{opacity:0}
+body.idle{cursor:none}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pack" viewBox="0 0 24 24"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5L12 12l9-4.5M12 12v9M7.5 5.2l9 4.6"/></symbol>
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18h4"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M4 20h16M6 20l2-10h8l2 10M12 10V5M9 5h6"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5L12 12l9-4.5M12 12v9"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.3"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 12h18M10 8h4M10 16h4"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><path d="M20 12a8 8 0 01-14.3 4.9M4 12A8 8 0 0118.3 7.1"/><path d="M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 018 0v3.5"/></symbol>
+  <symbol id="i-scanx" viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H6M11 7l-5 5 5 5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a3 3 0 010 6h-4a3 3 0 000 6h7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-learn" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+</svg>
+<div class="deck" id="deck">
+  <section class="slide cover" data-i="0">
+    <div class="cv-lanes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="cv">
+      <span class="cv-logo"><svg><use href="#i-pack"/></svg></span>
+      <h1>LGPacking</h1>
+      <p class="cv-sub">ระบบช่วยงานจัดเตรียมสินค้า จุด Packing</p>
+    </div>
+    <ol class="agenda">
+      <li><svg><use href="#i-flow"/></svg>ภาพรวมระบบ</li>
+      <li><svg><use href="#i-paper"/></svg>แผนภาพระบบงานเดิม</li>
+      <li><svg><use href="#i-app"/></svg>แผนภาพระบบงานใหม่</li>
+      <li><svg><use href="#i-cube"/></svg>แอนิเมชัน 3D</li>
+    </ol>
+  </section>
+  <section class="slide s-flow" data-i="1">
+    <div class="sh"><span class="n"><svg><use href="#i-flow"/></svg></span><h2>ภาพรวมระบบ</h2><span class="brand"><svg><use href="#i-pack"/></svg>LGPacking</span></div>
+    <div class="sb">
+
+    <div class="lane old">
+      <h3><svg><use href="#i-x"/></svg>ระบบการทำงานเดิม<span class="key"><span><i class="mk hand" style="position:static;width:16px;height:16px"><svg style="width:10px;height:10px;stroke-width:2.4"><use href="#i-pen"/></svg></i>ทำมือ / กรอกเอง</span></span><span class="badge">14 ขั้น · 3 ชม.</span></h3>
+      <div class="strip">
+        <div class="st"><span class="c"><svg><use href="#i-paper"/></svg></span><small>หยิบใบ OD</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-search"/></svg><span class="mk hand"><svg><use href="#i-pen"/></svg></span></span><small>ค้นหา Partial Stock</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-pen"/></svg><span class="mk hand"><svg><use href="#i-pen"/></svg></span></span><small>จดยอดลงใบ OD</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-check"/></svg><span class="mk hand"><svg><use href="#i-pen"/></svg></span></span><small>ติ๊กที่ต้องไปหยิบที่ FG</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-box"/></svg></span><small>ไปหยิบที่ FG</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-list"/></svg></span><small>จัดเตรียม</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-calc"/></svg><span class="mk hand"><svg><use href="#i-pen"/></svg></span></span><small>คิดเลขแบ่งเศษ</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-tag"/></svg><span class="mk hand"><svg><use href="#i-pen"/></svg></span></span><small>ขีดแก้ใบ Assy Label</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-scale"/></svg><span class="mk hand"><svg><use href="#i-pen"/></svg></span></span><small>ชั่งน้ำหนัก +<br><span style="white-space:nowrap">พิมพ์ Assy Label</span></small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-out"/></svg><span class="mk hand"><svg><use href="#i-pen"/></svg></span></span><small>ตัด Partial Stock</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-in"/></svg><span class="mk hand"><svg><use href="#i-pen"/></svg></span></span><small>รับเข้า Partial Stock</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-check"/></svg></span><small>นำชิ้นงานขายวางจุดสำเร็จ</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-bin"/></svg></span><small>เก็บงานเศษ</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-truck"/></svg></span><small>ส่ง Q-gate</small></div>
+      </div>
+    </div>
+
+    <div class="lane new">
+      <h3><svg><use href="#i-check"/></svg>ระบบการทำงานใหม่<span class="badge">8 ขั้น · 2 ชม.</span></h3>
+      <div class="strip">
+        <div class="st"><span class="c"><svg><use href="#i-paper"/></svg></span><small>หยิบ OD</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-scan"/></svg></span><small>สแกนใบ OD</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-box"/></svg></span><small>หยิบ FG</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-list"/></svg></span><small>จัดเตรียม</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-scale"/></svg></span><small>ชั่งน้ำหนัก +<br><span style="white-space:nowrap">พิมพ์ Assy Label</span></small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-check"/></svg></span><small>นำชิ้นงานขายวางจุดสำเร็จ</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-bin"/></svg></span><small>เก็บเศษ</small></div>
+        <span class="ar"><svg><use href="#i-right"/></svg></span>
+        <div class="st"><span class="c"><svg><use href="#i-truck"/></svg></span><small>ส่ง Q-gate</small></div>
+      </div>
+    </div>
+  
+    <div class="facts">
+      <div class="fc res"><h4><svg><use href="#i-down"/></svg>ผลที่ลดลง</h4>
+        <div class="kpi"><b>43%</b><span>ขั้นตอน<br><small>14 → 8 ขั้น</small></span></div>
+        <div class="kpi"><b>33%</b><span>เวลาต่อใบงาน<br><small>3 → 2 ชม.</small></span></div>
+      </div>
+      <div class="fc dir"><h4><svg><use href="#i-check"/></svg>ประโยชน์ทางตรง</h4><ul>
+        <li><svg><use href="#i-check"/></svg>ลดขั้นตอนและระยะเวลาการทำงาน</li><li><svg><use href="#i-check"/></svg>ลดการผิดพลาดที่เกิดจาก human error</li><li><svg><use href="#i-check"/></svg>ลดปัญหาการเคลมจากงานผิด/ขาด/เกิน</li><li><svg><use href="#i-check"/></svg>มีข้อมูลติดตามงานแบบ Real-Time</li><li><svg><use href="#i-check"/></svg>ตัดขั้นตอนการคำนวณและเขียนใส่กระดาษ</li></ul></div>
+      <div class="fc ind"><h4><svg><use href="#i-star"/></svg>ประโยชน์ทางอ้อม</h4><ul>
+        <li><svg><use href="#i-check"/></svg>สร้างมาตรฐานกลางในการทำงาน</li><li><svg><use href="#i-check"/></svg>Stock Partial แม่นยำ</li><li><svg><use href="#i-check"/></svg>ลดต้นทุนกระดาษจากการพิมพ์ Assy Label ซ้ำ</li><li><svg><use href="#i-check"/></svg>ตรวจสอบย้อนหลังได้ทุกขั้นตอน</li><li><svg><use href="#i-check"/></svg>มีข้อมูลวิเคราะห์ต่อยอดในอนาคต</li><li><svg><use href="#i-check"/></svg>เพิ่มความน่าเชื่อถือให้กับลูกค้า</li></ul></div>
+      <div class="fc eqp"><h4><svg><use href="#i-pc"/></svg>อุปกรณ์ที่ใช้</h4><div class="eqs">
+        <div class="eq "><span><svg><use href="#i-app"/></svg></span>Handheld</div><div class="eq "><span><svg><use href="#i-scan"/></svg></span>เครื่องสแกน</div><div class="eq sm"><span><svg><use href="#i-print"/></svg></span>Printer เล็ก</div><div class="eq "><span><svg><use href="#i-print"/></svg></span>Printer ใหญ่</div><div class="eq "><span><svg><use href="#i-pc"/></svg></span>PC</div><div class="eq "><span><svg><use href="#i-scale"/></svg></span>เครื่องชั่งน้ำหนัก</div></div></div>
+    </div>
+</div>
+  </section>
+  <section class="slide dia d-old" data-i="2">
+    <div class="sh"><span class="n"><svg><use href="#i-paper"/></svg></span><h2>แผนภาพระบบงานเดิม</h2><span class="brand"><svg><use href="#i-pack"/></svg>LGPacking</span></div>
+    <iframe data-src="LG_Packing_Swimlane_Old.html" title="แผนภาพระบบงานเดิม" loading="lazy"></iframe>
+  </section>
+  <section class="slide dia d-new" data-i="3">
+    <div class="sh"><span class="n"><svg><use href="#i-app"/></svg></span><h2>แผนภาพระบบงานใหม่</h2><span class="brand"><svg><use href="#i-pack"/></svg>LGPacking</span></div>
+    <iframe data-src="LG_Packing_Swimlane.html" title="แผนภาพระบบงานใหม่" loading="lazy"></iframe>
+  </section>
+  <section class="slide dia d-3d" data-i="4">
+    <div class="sh"><span class="n"><svg><use href="#i-cube"/></svg></span><h2>แอนิเมชัน 3D ขั้นตอนงาน</h2><span class="brand"><svg><use href="#i-pack"/></svg>LGPacking</span></div>
+    <iframe class="live" data-src="LGPacking-3D.html?embed=1" title="แอนิเมชัน 3D ขั้นตอนงาน" allow="fullscreen; autoplay" allowfullscreen loading="lazy"></iframe>
+  </section>
+  <div class="pn" id="pn"></div>
+</div>
+<div class="ctl">
+  <button type="button" id="prev" aria-label="สไลด์ก่อนหน้า"><svg><use href="#i-left"/></svg></button>
+  <button type="button" id="next" aria-label="สไลด์ถัดไป"><svg><use href="#i-right"/></svg></button>
+  <button type="button" id="fs" aria-label="เต็มจอ"><svg><use href="#i-full"/></svg></button>
+</div>
+<script>
+(function(){
+  var deck=document.getElementById('deck'),S=[].slice.call(deck.querySelectorAll('.slide')),
+      pn=document.getElementById('pn'),prev=document.getElementById('prev'),next=document.getElementById('next'),i=0;
+  function fit(){var s=Math.min(window.innerWidth/1280,window.innerHeight/720);deck.style.transform='translate(-50%,-50%) scale('+s+')'}
+  function go(n){
+    i=Math.max(0,Math.min(S.length-1,n));
+    S.forEach(function(s,k){s.classList.toggle('on',k===i);var lf=s.querySelector('iframe.live');if(lf&&k!==i&&lf.getAttribute('src')){lf.removeAttribute('src')}});
+    var f=S[i].querySelector('iframe[data-src]');
+    if(f&&!f.getAttribute('src')){f.src=f.dataset.src;f.addEventListener('load',function(){hook(f)})}
+    deck.classList.toggle('on-cover',i===0);
+    pn.textContent=i===0?'':(i+' / '+(S.length-1));
+    prev.disabled=i===0;next.disabled=i===S.length-1;
+    if(location.hash!=='#s'+i)history.replaceState(null,'','#s'+i);
+  }
+  function key(e){
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();go(i+1)}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(i-1)}
+    else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+    else if(e.key==='f'||e.key==='F')full();
+  }
+  function hook(f){try{f.contentWindow.document.addEventListener('keydown',key)}catch(err){}}
+  function full(){
+    var d=document;
+    try{if(!d.fullscreenElement)d.documentElement.requestFullscreen().catch(function(){});else d.exitFullscreen()}catch(err){}
+  }
+  prev.onclick=function(){go(i-1)};next.onclick=function(){go(i+1)};
+  document.getElementById('fs').onclick=full;
+  document.addEventListener('keydown',key);
+  var t;function wake(){document.body.classList.remove('idle');clearTimeout(t);t=setTimeout(function(){document.body.classList.add('idle')},2500)}
+  document.addEventListener('mousemove',wake);wake();
+  var x0=null;
+  deck.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  deck.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)go(i+(d<0?1:-1));x0=null});
+  window.addEventListener('resize',fit);fit();
+  var h=parseInt((location.hash||'').replace('#s',''),10);
+  go(isNaN(h)?0:h);
+})();
+</script>
+</body>
+</html>

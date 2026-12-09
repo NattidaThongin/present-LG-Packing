@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนภาพการทำงาน LG Packing</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --lg-red: #A50034;
+            --dark: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            font-family: 'Prompt', sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Compact Single-Row Top Bar */
+        .topbar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 18px;
+            background: #ffffff;
+            border-bottom: 3px solid var(--lg-red);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            z-index: 10;
+        }
+
+        .page-title {
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+
+        .page-title .lg-pill {
+            background: var(--lg-red);
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            letter-spacing: 0.8px;
+        }
+
+        /* Scenario Filter Buttons */
+        .sl-filter-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .sl-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .sl-btn:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .sl-btn.active {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+        }
+
+        /* Full-Viewport Diagram Stage (Fit-to-Screen) */
+        .stage {
+            flex: 1 1 0;
+            min-height: 0;
+            width: 100%;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .diagram-card {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.1);
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sl-svg {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+        }
+
+        .sl-elem {
+            transition: opacity 0.28s ease, filter 0.28s ease;
+        }
+
+        .sl-dimmed {
+            opacity: 0.14 !important;
+            filter: grayscale(85%);
+        }
+
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -24;
+            }
+        }
+
+        .sl-animated-line {
+            stroke-dasharray: 8 4;
+            animation: dashFlow 0.7s linear infinite;
+            stroke-width: 3.6px !important;
+        }
+
+        @media (max-width: 820px), (max-height: 460px) {
+            html, body {
+                height: auto;
+                min-height: 100dvh;
+                overflow: auto;
+            }
+            .diagram-card {
+                overflow-x: auto;
+                height: auto;
+            }
+            .sl-svg {
+                min-width: 1100px;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <h1 class="page-title">
+            <span class="lg-pill">LG</span>
+            แผนภาพการทำงาน LG Packing
+        </h1>
+
+        <div class="sl-filter-bar">
+            <button class="sl-btn active" onclick="highlightSwimlane('all', this)">
+                <i class="fa-solid fa-table-columns"></i> แสดงทั้งหมด
+            </button>
+            <button class="sl-btn" onclick="highlightSwimlane('case1', this)">
+                <i class="fa-solid fa-circle-dot" style="color:#16a34a;"></i> กรณีที่ 1: งานเต็ม
+            </button>
+            <button class="sl-btn" onclick="highlightSwimlane('case2', this)">
+                <i class="fa-solid fa-circle-dot" style="color:#2563eb;"></i> กรณีที่ 2: แบ่งขายจาก FG
+            </button>
+            <button class="sl-btn" onclick="highlightSwimlane('case3', this)">
+                <i class="fa-solid fa-circle-dot" style="color:#9333ea;"></i> กรณีที่ 3: รวม FG + Partial
+            </button>
+            <button class="sl-btn" onclick="highlightSwimlane('case4', this)">
+                <i class="fa-solid fa-circle-dot" style="color:#d97706;"></i> กรณีที่ 4: หยิบ Partial อย่างเดียว
+            </button>
+            <button class="sl-btn" onclick="highlightSwimlane('lock', this)">
+                <i class="fa-solid fa-user-shield" style="color:#dc2626;"></i> NG Lock / ปลดล็อค &amp; Admin
+            </button>
+        </div>
+    </header>
+
+    <main class="stage">
+        <div class="diagram-card">
+            <!-- Horizontal 4-Lane Swimlane (11 Spacious Columns, Wide Gutters, Zero Line Crossings) -->
+            <svg class="sl-svg" viewBox="0 0 2180 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <marker id="sl-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e40af"/>
+                    </marker>
+                    <marker id="sl-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+                    </marker>
+                    <marker id="sl-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+                    </marker>
+                    <marker id="sl-arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#7e22ce"/>
+                    </marker>
+                    <marker id="sl-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+                    </marker>
+                    <filter id="sl-shadow" x="-5%" y="-5%" width="110%" height="115%">
+                        <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-opacity="0.08"/>
+                    </filter>
+                </defs>
+
+                <!-- ============================================================
+                     4 HORIZONTAL SWIMLANE BANDS
+                     ============================================================ -->
+                <!-- Lane 1: พนักงาน Packing -->
+                <rect x="12" y="14" width="2156" height="260" rx="14" fill="#f8fbff" stroke="#bfdbfe" stroke-width="2"/>
+                <rect x="12" y="14" width="136" height="260" rx="14" fill="#1e40af"/>
+                <rect x="132" y="14" width="16" height="260" fill="#1e40af"/>
+                <text x="80" y="128" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="700">👷 1. พนักงาน</text>
+                <text x="80" y="149" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="700">Packing</text>
+                <text x="80" y="170" text-anchor="middle" fill="#dbeafe" font-size="11">(Handheld)</text>
+
+                <!-- Lane 2: ระบบ LGPacking -->
+                <rect x="12" y="286" width="2156" height="248" rx="14" fill="#f4fbff" stroke="#bae6fd" stroke-width="2"/>
+                <rect x="12" y="286" width="136" height="248" rx="14" fill="#0369a1"/>
+                <rect x="132" y="286" width="16" height="248" fill="#0369a1"/>
+                <text x="80" y="392" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="700">🖥️ 2. ระบบ</text>
+                <text x="80" y="413" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="700">LGPacking</text>
+                <text x="80" y="434" text-anchor="middle" fill="#e0f2fe" font-size="11">(MVC + ERP / DB)</text>
+
+                <!-- Lane 3: โปรแกรม Weight Scale -->
+                <rect x="12" y="546" width="2156" height="130" rx="14" fill="#f4fdf7" stroke="#bbf7d0" stroke-width="2"/>
+                <rect x="12" y="546" width="136" height="130" rx="14" fill="#15803d"/>
+                <rect x="132" y="546" width="16" height="130" fill="#15803d"/>
+                <text x="80" y="600" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">⚖️ 3. Weight</text>
+                <text x="80" y="620" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Scale App</text>
+                <text x="80" y="640" text-anchor="middle" fill="#dcfce7" font-size="11">(Zone 4)</text>
+
+                <!-- Lane 4: หัวหน้างาน / Admin -->
+                <rect x="12" y="688" width="2156" height="150" rx="14" fill="#fff7f7" stroke="#fecaca" stroke-width="2"/>
+                <rect x="12" y="688" width="136" height="150" rx="14" fill="#b91c1c"/>
+                <rect x="132" y="688" width="16" height="150" fill="#b91c1c"/>
+                <text x="80" y="753" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">🔐 4. หัวหน้างาน</text>
+                <text x="80" y="773" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">/ Admin</text>
+                <text x="80" y="794" text-anchor="middle" fill="#fee2e2" font-size="11">(Unlock &amp; Portal)</text>
+
+                <!-- ============================================================
+                     CONNECTORS WITH ROUNDED CORNERS & WIDE SEPARATION
+                     Pitch = 184 | Centers: C1=248 C2=432 C3=616 C4=800 C5=984 C6=1168 C7=1352 C8=1536 C9=1720 C10=1904 C11=2088
+                     ============================================================ -->
+
+                <!-- Col 1 -> Col 2 -->
+                <path class="sl-elem sl-line sl-c1 sl-c2 sl-c3 sl-c4" d="M 248,176 V 340" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+                <path class="sl-elem sl-line sl-c1 sl-c2 sl-c3 sl-c4" d="M 308,385 H 332 Q 340,385 340,377 V 142 Q 340,134 348,134 H 374" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+
+                <!-- Col 2 -> Col 3 (x=506) & Case 4 Bypass (x=526, Skyway y=34) -->
+                <path class="sl-elem sl-line sl-c1 sl-c2 sl-c3 sl-c4" d="M 432,176 V 340" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+                <path class="sl-elem sl-line sl-c1 sl-c2 sl-c3" d="M 492,385 H 500 Q 506,385 506,377 V 142 Q 506,134 514,134 H 558" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+                <path class="sl-elem sl-line sl-c4" d="M 492,385 H 518 Q 526,385 526,377 V 42 Q 526,34 534,34 H 976 Q 984,34 984,42 V 90" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="7 3" marker-end="url(#sl-arrow-amber)"/>
+                <g class="sl-elem sl-c4">
+                    <rect x="652" y="23" width="204" height="22" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+                    <text x="754" y="38" text-anchor="middle" fill="#b45309" font-size="11" font-weight="700">กรณี 4 ข้ามคลัง FG ไปหยิบ Partial</text>
+                </g>
+
+                <!-- Col 3 (3A FG Bin): Check, Lock 1A, Unlock Return (x=542, 22px clear from x=520), Forward (x=696) -->
+                <path class="sl-elem sl-line sl-c1 sl-c2 sl-c3 sl-lock" d="M 616,176 V 324" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+                <path class="sl-elem sl-line sl-lock" d="M 616,444 V 706" fill="none" stroke="#dc2626" stroke-width="2.3" marker-end="url(#sl-arrow-red)"/>
+                <g class="sl-elem sl-lock">
+                    <rect x="588" y="476" width="56" height="20" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+                    <text x="616" y="490" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="700">ผิด Bin</text>
+                </g>
+                <path class="sl-elem sl-line sl-lock" d="M 556,761 H 548 Q 542,761 542,755 V 162 Q 542,156 548,156 H 552" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="5 3" marker-end="url(#sl-arrow-red)"/>
+                <path class="sl-elem sl-line sl-c1 sl-c2 sl-c3" d="M 678,385 H 688 Q 696,385 696,377 V 142 Q 696,134 704,134 H 742" fill="none" stroke="#16a34a" stroke-width="2.3" marker-end="url(#sl-arrow-green)"/>
+                <g class="sl-elem sl-c1 sl-c2 sl-c3">
+                    <rect x="676" y="250" width="40" height="20" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+                    <text x="696" y="264" text-anchor="middle" fill="#15803d" font-size="10.5" font-weight="700">ตรง</text>
+                </g>
+
+                <!-- Col 4 (3B Assy 1:1): Check, Lock 1B, Unlock Return (x=726, 30px clear from x=696) -->
+                <path class="sl-elem sl-line sl-c1 sl-c2 sl-c3 sl-lock" d="M 800,176 V 324" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+                <path class="sl-elem sl-line sl-lock" d="M 800,444 V 706" fill="none" stroke="#dc2626" stroke-width="2.3" marker-end="url(#sl-arrow-red)"/>
+                <g class="sl-elem sl-lock">
+                    <rect x="772" y="476" width="56" height="20" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+                    <text x="800" y="490" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="700">ผิด/ซ้ำ</text>
+                </g>
+                <path class="sl-elem sl-line sl-lock" d="M 740,761 H 732 Q 726,761 726,755 V 162 Q 726,156 732,156 H 736" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="5 3" marker-end="url(#sl-arrow-red)"/>
+
+                <!-- Gutter 4/5 (T-Junction at x=876 UP for Case 3, DOWN for Case 1&2 -> 34px clear of x=910 Unlock!) -->
+                <path class="sl-elem sl-line sl-c3" d="M 862,385 H 868 Q 876,385 876,377 V 142 Q 876,134 884,134 H 926" fill="none" stroke="#7e22ce" stroke-width="2.3" marker-end="url(#sl-arrow-purple)"/>
+                <g class="sl-elem sl-c3">
+                    <rect x="851" y="250" width="50" height="20" rx="10" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1.2"/>
+                    <text x="876" y="264" text-anchor="middle" fill="#7e22ce" font-size="10.5" font-weight="700">กรณี 3</text>
+                </g>
+                <!-- Case 1 & 2 Bottom Bypass (y=868, rises in Gutter 5/6 at x=1077 to y=138 — BELOW Case 3,4 y=114!) -->
+                <path class="sl-elem sl-line sl-c1 sl-c2" d="M 862,385 H 868 Q 876,385 876,393 V 860 Q 876,868 884,868 H 1069 Q 1077,868 1077,860 V 146 Q 1077,138 1085,138 H 1107" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+                <g class="sl-elem sl-c1 sl-c2">
+                    <rect x="886" y="857" width="186" height="22" rx="11" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+                    <text x="979" y="872" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="700">กรณี 1, 2 (ไม่ต้องแวะคลัง Partial)</text>
+                </g>
+
+                <!-- Col 5 (4. Partial Bin & Label): Check, Lock 2, Unlock Return (x=910), Forward Case 3,4 (x=1060 -> y=114) -->
+                <path class="sl-elem sl-line sl-c3 sl-c4 sl-lock" d="M 984,176 V 324" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+                <path class="sl-elem sl-line sl-lock" d="M 984,444 V 706" fill="none" stroke="#dc2626" stroke-width="2.3" marker-end="url(#sl-arrow-red)"/>
+                <g class="sl-elem sl-lock">
+                    <rect x="948" y="476" width="72" height="20" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+                    <text x="984" y="490" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="700">ผิด Bin/Lot</text>
+                </g>
+                <path class="sl-elem sl-line sl-lock" d="M 924,761 H 916 Q 910,761 910,755 V 162 Q 910,156 916,156 H 920" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="5 3" marker-end="url(#sl-arrow-red)"/>
+                <path class="sl-elem sl-line sl-c3 sl-c4" d="M 1046,385 H 1052 Q 1060,385 1060,377 V 122 Q 1060,114 1068,114 H 1110" fill="none" stroke="#16a34a" stroke-width="2.3" marker-end="url(#sl-arrow-green)"/>
+                <g class="sl-elem sl-c3 sl-c4">
+                    <rect x="1040" y="250" width="40" height="20" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+                    <text x="1060" y="264" text-anchor="middle" fill="#15803d" font-size="10.5" font-weight="700">ตรง</text>
+                </g>
+
+                <!-- Col 6 (5. Pack & Cut-Sale): Check, Lock 3, Unlock Return (x=1094 -> y=160), Branch 6A/6B -->
+                <path class="sl-elem sl-line sl-c1 sl-c2 sl-c3 sl-c4 sl-lock" d="M 1168,176 V 324" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+                <path class="sl-elem sl-line sl-lock" d="M 1168,444 V 706" fill="none" stroke="#dc2626" stroke-width="2.3" marker-end="url(#sl-arrow-red)"/>
+                <g class="sl-elem sl-lock">
+                    <rect x="1136" y="476" width="64" height="20" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+                    <text x="1168" y="490" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="700">ผิด P/N</text>
+                </g>
+                <path class="sl-elem sl-line sl-lock" d="M 1108,761 H 1100 Q 1094,761 1094,755 V 166 Q 1094,160 1100,160 H 1104" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="5 3" marker-end="url(#sl-arrow-red)"/>
+                <!-- Col 6 -> 6A (Case 1) -->
+                <path class="sl-elem sl-line sl-c1" d="M 1230,385 H 1244 Q 1252,385 1252,377 V 142 Q 1252,134 1260,134 H 1290" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#sl-arrow-green)"/>
+                <g class="sl-elem sl-c1">
+                    <rect x="1227" y="250" width="50" height="20" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+                    <text x="1252" y="264" text-anchor="middle" fill="#15803d" font-size="10.5" font-weight="700">กรณี 1</text>
+                </g>
+                <!-- Col 6 -> 6B (Case 2,3,4) -->
+                <path class="sl-elem sl-line sl-c2 sl-c3 sl-c4" d="M 1230,385 H 1290" fill="none" stroke="#7e22ce" stroke-width="2.4" marker-end="url(#sl-arrow-purple)"/>
+                <g class="sl-elem sl-c2 sl-c3 sl-c4">
+                    <rect x="1239" y="396" width="50" height="20" rx="10" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1.2"/>
+                    <text x="1264" y="410" text-anchor="middle" fill="#7e22ce" font-size="10.2" font-weight="700">2, 3, 4</text>
+                </g>
+
+                <!-- Col 7: 6A -> End (Top Skyway y=30), 6B -> Col 8 L1 -->
+                <path class="sl-elem sl-line sl-c1" d="M 1352,92 V 38 Q 1352,30 1360,30 H 2098 Q 2106,30 2106,38 V 90" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#sl-arrow-green)"/>
+                <g class="sl-elem sl-c1">
+                    <rect x="1595" y="19" width="262" height="22" rx="11" fill="#f0fdf4" stroke="#86efac" stroke-width="1.3"/>
+                    <text x="1726" y="34" text-anchor="middle" fill="#15803d" font-size="11" font-weight="700">กรณี 1 (เต็มมัด ไม่ต้องชั่งน้ำหนัก &amp; ไม่เก็บเศษ)</text>
+                </g>
+                <path class="sl-elem sl-line sl-c2 sl-c3 sl-c4" d="M 1412,385 H 1436 Q 1444,385 1444,377 V 142 Q 1444,134 1452,134 H 1474" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+
+                <!-- Col 8: Zone 4 -> Weight Scale App -> Col 9 L1 -->
+                <path class="sl-elem sl-line sl-c2 sl-c3 sl-c4" d="M 1536,176 V 562" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#sl-arrow-green)"/>
+                <g class="sl-elem sl-c2 sl-c3 sl-c4">
+                    <rect x="1508" y="375" width="56" height="20" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+                    <text x="1536" y="389" text-anchor="middle" fill="#15803d" font-size="10.5" font-weight="700">ชั่งจริง</text>
+                </g>
+                <path class="sl-elem sl-line sl-c2 sl-c3 sl-c4" d="M 1600,611 H 1622 Q 1630,611 1630,603 V 142 Q 1630,134 1638,134 H 1658" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#sl-arrow-green)"/>
+
+                <!-- Col 9: Pack Zone 6 -> Print Partial QR -> Col 10 L1, PLUS Case 4 Exact (Skyway y=60) -->
+                <path class="sl-elem sl-line sl-c2 sl-c3 sl-c4" d="M 1720,176 V 340" fill="none" stroke="#7e22ce" stroke-width="2.3" marker-end="url(#sl-arrow-purple)"/>
+                <path class="sl-elem sl-line sl-c2 sl-c3 sl-c4" d="M 1780,385 H 1798 Q 1806,385 1806,377 V 142 Q 1806,134 1814,134 H 1844" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+                <path class="sl-elem sl-line sl-c4" d="M 1720,92 V 68 Q 1720,60 1728,60 H 2060 Q 2068,60 2068,68 V 90" fill="none" stroke="#d97706" stroke-width="2.4" stroke-dasharray="7 3" marker-end="url(#sl-arrow-amber)"/>
+                <g class="sl-elem sl-c4">
+                    <rect x="1804" y="49" width="180" height="22" rx="11" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+                    <text x="1894" y="64" text-anchor="middle" fill="#b45309" font-size="10.8" font-weight="700">กรณี 4 พอดีไม่มีเศษ = จบงาน</text>
+                </g>
+
+                <!-- Col 10: Store Bin Check, Lock 4, Unlock Return (x=1830), Forward to Col 11 DB -->
+                <path class="sl-elem sl-line sl-c2 sl-c3 sl-c4 sl-lock" d="M 1904,176 V 324" fill="none" stroke="#1e40af" stroke-width="2.3" marker-end="url(#sl-arrow-blue)"/>
+                <path class="sl-elem sl-line sl-lock" d="M 1904,444 V 706" fill="none" stroke="#dc2626" stroke-width="2.3" marker-end="url(#sl-arrow-red)"/>
+                <g class="sl-elem sl-lock">
+                    <rect x="1868" y="476" width="72" height="20" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+                    <text x="1904" y="490" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="700">ผิดที่เก็บ</text>
+                </g>
+                <path class="sl-elem sl-line sl-lock" d="M 1844,761 H 1836 Q 1830,761 1830,755 V 162 Q 1830,156 1836,156 H 1840" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="5 3" marker-end="url(#sl-arrow-red)"/>
+                <path class="sl-elem sl-line sl-c2 sl-c3 sl-c4" d="M 1966,385 H 2026" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#sl-arrow-green)"/>
+
+                <!-- Col 11: DB <-> End (36px apart) & DB -> Admin Portal -->
+                <path class="sl-elem sl-line sl-c1 sl-c2 sl-c3 sl-c4" d="M 2070,340 V 178" fill="none" stroke="#16a34a" stroke-width="2.3" marker-end="url(#sl-arrow-green)"/>
+                <path class="sl-elem sl-line sl-c1 sl-c4" d="M 2106,176 V 338" fill="none" stroke="#1e40af" stroke-width="2.1" stroke-dasharray="5 3" marker-end="url(#sl-arrow-blue)"/>
+                <path class="sl-elem sl-line sl-c2 sl-c3 sl-c4 sl-lock" d="M 2088,432 V 706" fill="none" stroke="#d97706" stroke-width="2.3" marker-end="url(#sl-arrow-amber)"/>
+                <g class="sl-elem sl-c2 sl-c3 sl-c4 sl-lock">
+                    <rect x="2046" y="601" width="84" height="20" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2"/>
+                    <text x="2088" y="615" text-anchor="middle" fill="#b45309" font-size="10.2" font-weight="700">รายงาน Admin</text>
+                </g>
+
+                <!-- ============================================================
+                     NODES (11 COLUMNS ACROSS 4 HORIZONTAL LANES)
+                     ============================================================ -->
+
+                <!-- COL 1: Login + Phase -->
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <rect x="188" y="92" width="120" height="84" rx="42" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+                    <text x="248" y="122" text-anchor="middle" fill="#14532d" font-size="12" font-weight="700">🟢 1. Login</text>
+                    <text x="248" y="140" text-anchor="middle" fill="#14532d" font-size="12" font-weight="700">+ เลือก Phase</text>
+                    <text x="248" y="159" text-anchor="middle" fill="#15803d" font-size="10">(ph4 / ph8)</text>
+                </g>
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <rect x="188" y="342" width="120" height="86" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                    <text x="248" y="373" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">ตรวจสิทธิ์ &amp;</text>
+                    <text x="248" y="391" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">แยกตาม Phase</text>
+                    <text x="248" y="411" text-anchor="middle" fill="#1d4ed8" font-size="9.8">กรอง Bin / Partial</text>
+                </g>
+
+                <!-- COL 2: Scan OD -->
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <polygon points="378,92 498,92 486,176 366,176" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+                    <text x="432" y="122" text-anchor="middle" fill="#0c4a6e" font-size="12" font-weight="700">2. สแกนใบ OD</text>
+                    <text x="432" y="140" text-anchor="middle" fill="#0c4a6e" font-size="11.5" font-weight="600">[Tab All]</text>
+                    <text x="432" y="159" text-anchor="middle" fill="#0369a1" font-size="9.8">BCode / Due / SNP</text>
+                </g>
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <rect x="372" y="342" width="120" height="86" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                    <text x="432" y="373" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">ดึง ERP &amp;</text>
+                    <text x="432" y="391" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">ล็อคแผนจัด</text>
+                    <text x="432" y="411" text-anchor="middle" fill="#1d4ed8" font-size="9.8">Ship out + Freeze</text>
+                </g>
+
+                <!-- COL 3: 3A. Scan FG Bin -->
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-lock" filter="url(#sl-shadow)">
+                    <polygon points="562,92 682,92 670,176 550,176" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+                    <text x="616" y="121" text-anchor="middle" fill="#0c4a6e" font-size="11.8" font-weight="700">3A. [Shop FG]</text>
+                    <text x="616" y="139" text-anchor="middle" fill="#0c4a6e" font-size="11.8" font-weight="700">สแกน FG Bin</text>
+                    <text x="616" y="158" text-anchor="middle" fill="#0369a1" font-size="9.8">ยิงพิกัดก่อนหยิบ</text>
+                </g>
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-lock" filter="url(#sl-shadow)">
+                    <polygon points="616,326 678,385 616,444 554,385" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+                    <text x="616" y="381" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700">FG Bin</text>
+                    <text x="616" y="399" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700">ตรงตำแหน่ง?</text>
+                </g>
+                <g class="sl-elem sl-lock" filter="url(#sl-shadow)">
+                    <rect x="556" y="708" width="120" height="106" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+                    <text x="616" y="740" text-anchor="middle" fill="#991b1b" font-size="11.8" font-weight="700">🔒 ปลดล็อก NG</text>
+                    <text x="616" y="759" text-anchor="middle" fill="#b91c1c" font-size="10.8" font-weight="600">(ผิด FG Bin)</text>
+                    <text x="616" y="782" text-anchor="middle" fill="#b91c1c" font-size="9.8">กรอกฟอร์ม 4 ช่อง</text>
+                    <text x="616" y="798" text-anchor="middle" fill="#b91c1c" font-size="9.8">ก่อนหยิบสินค้า</text>
+                </g>
+
+                <!-- COL 4: 3B. Pick FG & Scan Assy 1:1 -->
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-lock" filter="url(#sl-shadow)">
+                    <polygon points="746,92 866,92 854,176 734,176" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+                    <text x="800" y="121" text-anchor="middle" fill="#0c4a6e" font-size="11.8" font-weight="700">3B. [Shop FG]</text>
+                    <text x="800" y="139" text-anchor="middle" fill="#0c4a6e" font-size="11.8" font-weight="700">หยิบ &amp; ยิง 1:1</text>
+                    <text x="800" y="158" text-anchor="middle" fill="#0369a1" font-size="9.8">Serial+2หลัก (i/n)</text>
+                </g>
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-lock" filter="url(#sl-shadow)">
+                    <polygon points="800,326 862,385 800,444 738,385" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+                    <text x="800" y="381" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700">P/N ตรง</text>
+                    <text x="800" y="399" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700">&amp; ไม่ซ้ำ?</text>
+                </g>
+                <g class="sl-elem sl-lock" filter="url(#sl-shadow)">
+                    <rect x="740" y="708" width="120" height="106" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+                    <text x="800" y="740" text-anchor="middle" fill="#991b1b" font-size="11.8" font-weight="700">🔒 ปลดล็อก NG</text>
+                    <text x="800" y="759" text-anchor="middle" fill="#b91c1c" font-size="10.8" font-weight="600">/ ปลดงานที่พัก</text>
+                    <text x="800" y="782" text-anchor="middle" fill="#b91c1c" font-size="9.8">ฟอร์ม 4 ช่อง หรือ</text>
+                    <text x="800" y="798" text-anchor="middle" fill="#b91c1c" font-size="9.8">กดปลดที่ Admin</text>
+                </g>
+
+                <!-- COL 5: 4. Scan Partial Bin & Label -->
+                <g class="sl-elem sl-c3 sl-c4 sl-lock" filter="url(#sl-shadow)">
+                    <polygon points="930,92 1050,92 1038,176 918,176" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+                    <text x="984" y="121" text-anchor="middle" fill="#0c4a6e" font-size="11.8" font-weight="700">4. [จัดเตรียม]</text>
+                    <text x="984" y="139" text-anchor="middle" fill="#0c4a6e" font-size="11.5" font-weight="700">สแกน Bin&amp;Partial</text>
+                    <text x="984" y="158" text-anchor="middle" fill="#0369a1" font-size="9.8">สแกน Bin ก่อนหยิบ</text>
+                </g>
+                <g class="sl-elem sl-c3 sl-c4 sl-lock" filter="url(#sl-shadow)">
+                    <polygon points="984,326 1046,385 984,444 922,385" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+                    <text x="984" y="381" text-anchor="middle" fill="#92400e" font-size="11.2" font-weight="700">Partial Bin</text>
+                    <text x="984" y="399" text-anchor="middle" fill="#92400e" font-size="11.2" font-weight="700">&amp; Lot ตรง?</text>
+                </g>
+                <g class="sl-elem sl-lock" filter="url(#sl-shadow)">
+                    <rect x="924" y="708" width="120" height="106" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+                    <text x="984" y="740" text-anchor="middle" fill="#991b1b" font-size="11.5" font-weight="700">🔒 หัวหน้าปลดล็อก</text>
+                    <text x="984" y="759" text-anchor="middle" fill="#b91c1c" font-size="10.8" font-weight="600">(Lock 2)</text>
+                    <text x="984" y="782" text-anchor="middle" fill="#b91c1c" font-size="9.8">ผิด Bin หรือผิด Lot</text>
+                    <text x="984" y="798" text-anchor="middle" fill="#b91c1c" font-size="9.8">กรอกฟอร์ม 4 ช่อง</text>
+                </g>
+
+                <!-- COL 6: 5. Pack & Cut-Sale Assy -->
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-c4 sl-lock" filter="url(#sl-shadow)">
+                    <polygon points="1114,92 1234,92 1222,176 1102,176" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+                    <text x="1168" y="121" text-anchor="middle" fill="#0c4a6e" font-size="11.8" font-weight="700">5. จัดรวม/แยก</text>
+                    <text x="1168" y="139" text-anchor="middle" fill="#0c4a6e" font-size="11.8" font-weight="700">&amp; ยิง Assy ขาย</text>
+                    <text x="1168" y="158" text-anchor="middle" fill="#0369a1" font-size="9.8">เต็มมัด / เปิดมัด</text>
+                </g>
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-c4 sl-lock" filter="url(#sl-shadow)">
+                    <polygon points="1168,326 1230,385 1168,444 1106,385" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+                    <text x="1168" y="381" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700">Assy ถูก</text>
+                    <text x="1168" y="399" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700">&amp; งานเต็ม?</text>
+                </g>
+                <g class="sl-elem sl-lock" filter="url(#sl-shadow)">
+                    <rect x="1108" y="708" width="120" height="106" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+                    <text x="1168" y="740" text-anchor="middle" fill="#991b1b" font-size="11.5" font-weight="700">🔒 หัวหน้าปลดล็อก</text>
+                    <text x="1168" y="759" text-anchor="middle" fill="#b91c1c" font-size="10.8" font-weight="600">(Lock 3)</text>
+                    <text x="1168" y="782" text-anchor="middle" fill="#b91c1c" font-size="9.8">ยิงขายผิด P/N ซ้ำ</text>
+                    <text x="1168" y="798" text-anchor="middle" fill="#b91c1c" font-size="9.8">กรอกฟอร์ม 4 ช่อง</text>
+                </g>
+
+                <!-- COL 7: 6A (Sell Zone 6) & 6B (Document Weigh Slip) -->
+                <g class="sl-elem sl-c1" filter="url(#sl-shadow)">
+                    <rect x="1292" y="92" width="120" height="84" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+                    <text x="1352" y="122" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">6A. [กรณี 1]</text>
+                    <text x="1352" y="140" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">วางขาย Zone 6</text>
+                    <text x="1352" y="159" text-anchor="middle" fill="#1d4ed8" font-size="9.8">เต็มมัด ไม่ชั่ง/เก็บ</text>
+                </g>
+                <g class="sl-elem sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <path d="M 1292,342 H 1412 V 418 Q 1382,438 1352,418 Q 1322,398 1292,418 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.2"/>
+                    <text x="1352" y="370" text-anchor="middle" fill="#581c87" font-size="12" font-weight="700">6B. พิมพ์</text>
+                    <text x="1352" y="388" text-anchor="middle" fill="#581c87" font-size="12" font-weight="700">ใบชั่งน้ำหนัก</text>
+                    <text x="1352" y="407" text-anchor="middle" fill="#6b21a8" font-size="9.6">TSC Print Bridge</text>
+                </g>
+
+                <!-- COL 8: 7. Go Zone 4 & External Weight Scale App -->
+                <g class="sl-elem sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <rect x="1476" y="92" width="120" height="84" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                    <text x="1536" y="122" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">7. ไป Zone 4</text>
+                    <text x="1536" y="140" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">นำสินค้า+ใบชั่ง</text>
+                    <text x="1536" y="159" text-anchor="middle" fill="#1d4ed8" font-size="9.8">สแกนที่เครื่องชั่ง</text>
+                </g>
+                <g class="sl-elem sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <rect x="1472" y="564" width="128" height="94" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+                    <line x1="1482" y1="564" x2="1482" y2="658" stroke="#16a34a" stroke-width="1.8"/>
+                    <line x1="1590" y1="564" x2="1590" y2="658" stroke="#16a34a" stroke-width="1.8"/>
+                    <text x="1536" y="593" text-anchor="middle" fill="#14532d" font-size="12" font-weight="700">โปรแกรม</text>
+                    <text x="1536" y="611" text-anchor="middle" fill="#14532d" font-size="12" font-weight="700">Weight Scale</text>
+                    <text x="1536" y="631" text-anchor="middle" fill="#15803d" font-size="9.6">ชั่งน้ำหนักจริง &amp;</text>
+                    <text x="1536" y="646" text-anchor="middle" fill="#15803d" font-size="9.6">พิมพ์ Assy Label</text>
+                </g>
+
+                <!-- COL 9: 8. Pack Zone 6 & Print Partial QR -->
+                <g class="sl-elem sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <rect x="1660" y="92" width="120" height="84" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                    <text x="1720" y="121" text-anchor="middle" fill="#1e3a8a" font-size="11.8" font-weight="700">8. กด "ถัดไป"</text>
+                    <text x="1720" y="139" text-anchor="middle" fill="#1e3a8a" font-size="11.8" font-weight="700">ใส่กล่อง Zone 6</text>
+                    <text x="1720" y="158" text-anchor="middle" fill="#b45309" font-size="9.6">กรณี 4 พอดี = จบ</text>
+                </g>
+                <g class="sl-elem sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <path d="M 1660,342 H 1780 V 418 Q 1750,438 1720,418 Q 1690,398 1660,418 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.2"/>
+                    <text x="1720" y="370" text-anchor="middle" fill="#581c87" font-size="11.8" font-weight="700">คำนวณเศษ &amp;</text>
+                    <text x="1720" y="388" text-anchor="middle" fill="#581c87" font-size="11.8" font-weight="700">พิมพ์ Partial QR</text>
+                    <text x="1720" y="407" text-anchor="middle" fill="#6b21a8" font-size="9.4">Partial+FG-Order</text>
+                </g>
+
+                <!-- COL 10: 9. Attach QR & Scan Storage Bin -->
+                <g class="sl-elem sl-c2 sl-c3 sl-c4 sl-lock" filter="url(#sl-shadow)">
+                    <polygon points="1850,92 1970,92 1958,176 1838,176" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+                    <text x="1904" y="121" text-anchor="middle" fill="#0c4a6e" font-size="11.8" font-weight="700">9. ติด QR &amp;</text>
+                    <text x="1904" y="139" text-anchor="middle" fill="#0c4a6e" font-size="11.8" font-weight="700">สแกน Bin (Z5)</text>
+                    <text x="1904" y="158" text-anchor="middle" fill="#b45309" font-size="9.6">ไม่มี Bin ข้ามอัตโนมัติ</text>
+                </g>
+                <g class="sl-elem sl-c2 sl-c3 sl-c4 sl-lock" filter="url(#sl-shadow)">
+                    <polygon points="1904,326 1966,385 1904,444 1842,385" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+                    <text x="1904" y="378" text-anchor="middle" fill="#92400e" font-size="11.2" font-weight="700">สแกน Bin</text>
+                    <text x="1904" y="395" text-anchor="middle" fill="#92400e" font-size="11.2" font-weight="700">ถูกต้อง?</text>
+                    <text x="1904" y="412" text-anchor="middle" fill="#b45309" font-size="9">(WAIT_STORAGE)</text>
+                </g>
+                <g class="sl-elem sl-lock" filter="url(#sl-shadow)">
+                    <rect x="1844" y="708" width="120" height="106" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+                    <text x="1904" y="740" text-anchor="middle" fill="#991b1b" font-size="11.5" font-weight="700">🔒 หัวหน้าปลดล็อก</text>
+                    <text x="1904" y="759" text-anchor="middle" fill="#b91c1c" font-size="10.8" font-weight="600">(Lock 4)</text>
+                    <text x="1904" y="782" text-anchor="middle" fill="#b91c1c" font-size="9.8">แนะนำ Bin ถูกต้อง</text>
+                    <text x="1904" y="798" text-anchor="middle" fill="#b91c1c" font-size="9.8">&amp; บันทึก Audit Log</text>
+                </g>
+
+                <!-- COL 11: 10. End, Save DB, Admin Portal -->
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <rect x="2028" y="92" width="120" height="84" rx="42" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4"/>
+                    <text x="2088" y="121" text-anchor="middle" fill="#14532d" font-size="12" font-weight="700">🔴 10. สิ้นสุด</text>
+                    <text x="2088" y="139" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">(จบใบงาน OD)</text>
+                    <text x="2088" y="158" text-anchor="middle" fill="#15803d" font-size="9.6">ดูประวัติ / พิมพ์ซ้ำ</text>
+                </g>
+                <g class="sl-elem sl-c1 sl-c2 sl-c3 sl-c4" filter="url(#sl-shadow)">
+                    <path d="M 2028,350 V 420 A 60,11 0 0,0 2148,420 V 350 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+                    <ellipse cx="2088" cy="350" rx="60" ry="11" fill="#bae6fd" stroke="#0284c7" stroke-width="2.2"/>
+                    <text x="2088" y="382" text-anchor="middle" fill="#0c4a6e" font-size="11.8" font-weight="700">บันทึก DB &amp;</text>
+                    <text x="2088" y="400" text-anchor="middle" fill="#0c4a6e" font-size="11.5" font-weight="700">"จัดเสร็จแล้ว"</text>
+                    <text x="2088" y="418" text-anchor="middle" fill="#0369a1" font-size="9.4">lgs_order / Partial</text>
+                </g>
+                <g class="sl-elem sl-c2 sl-c3 sl-c4 sl-lock" filter="url(#sl-shadow)">
+                    <rect x="2028" y="708" width="120" height="106" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+                    <text x="2088" y="740" text-anchor="middle" fill="#92400e" font-size="11.8" font-weight="700">📊 Admin Portal</text>
+                    <text x="2088" y="759" text-anchor="middle" fill="#b45309" font-size="10.8" font-weight="600">(4 เมนูหลัก)</text>
+                    <text x="2088" y="782" text-anchor="middle" fill="#b45309" font-size="9.8">แดชบอร์ด • สต๊อก</text>
+                    <text x="2088" y="798" text-anchor="middle" fill="#b45309" font-size="9.8">เทียบ ERP • ผู้ใช้</text>
+                </g>
+            </svg>
+        </div>
+    </main>
+
+    <script>
+        function highlightSwimlane(mode, btnEl) {
+            document.querySelectorAll('.sl-btn').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+
+            const allElems = document.querySelectorAll('.sl-elem');
+            const allLines = document.querySelectorAll('.sl-line');
+
+            allLines.forEach(l => l.classList.remove('sl-animated-line'));
+
+            if (mode === 'all') {
+                allElems.forEach(el => el.classList.remove('sl-dimmed'));
+                return;
+            }
+
+            const classMap = {
+                'case1': 'sl-c1',
+                'case2': 'sl-c2',
+                'case3': 'sl-c3',
+                'case4': 'sl-c4',
+                'lock': 'sl-lock'
+            };
+            const targetClass = classMap[mode];
+
+            allElems.forEach(el => {
+                if (el.classList.contains(targetClass)) {
+                    el.classList.remove('sl-dimmed');
+                    if (el.classList.contains('sl-line')) {
+                        el.classList.add('sl-animated-line');
+                    }
+                } else {
+                    el.classList.add('sl-dimmed');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
