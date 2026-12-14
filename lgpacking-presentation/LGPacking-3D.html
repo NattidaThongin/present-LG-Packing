@@ -298,7 +298,7 @@ canvas:active{cursor:grabbing}
             <button id="bPlay" class="pri">⏸ หยุด</button>
             <button id="bNext" aria-label="ขั้นถัดไป" title="ขั้นถัดไป">▶</button>
             <select id="sp" aria-label="ความเร็ว"><option value="0.6">ช้า</option><option value="1" selected>ปกติ</option><option value="1.8">เร็ว</option><option value="2.5">เร็วมาก</option><option value="4">เร็วที่สุด</option></select>
-            <button id="bSnd" aria-pressed="true" title="เปิด/ปิดเสียง (กดที่หน้าเว็บ 1 ครั้งก่อน เบราว์เซอร์จึงเล่นเสียง)">🔊</button>
+            <button id="bSnd" aria-pressed="false" title="เปิดเสียงพูดของระบบ">🔇</button>
             <button id="bFsPlayer" title="ขยายเฉพาะส่วนนี้เต็มจอ (กด Esc เพื่อออก)">⛶</button>
             <label title="ติ๊กแล้วเล่นขั้นที่ 6 แบบสแกนมัดผิด: หน้าจอล็อก หัวหน้ามาปลดล็อก"><input type="checkbox" id="wrong"> สแกนผิด</label>
           </div>
@@ -355,9 +355,9 @@ function zoneP(mat,x0,x1,z0,z1){const m=new THREE.Mesh(new THREE.PlaneGeometry(x
 zoneP(zoneAMat,-20.5,-9.6,2.8,7.6);zoneP(zoneBMat,10.2,15.2,-13.4,-1);
 frame(-20.5,-9.6,2.8,7.6,0x22a84a);frame(10.2,15.2,-13.4,-1,0xff8a2a);
 frame(-2.5,.9,-12.8,-9.4,0xc0262d);frame(-2.5,.9,-9.3,-5.7,0xc0262d);
-frame(-2.2,1.1,-3.5,-1.8,0x22a84a);frame(-2.2,1.5,-.9,1.5,0x22a84a);
+frame(3.2,4.6,-14.05,-11.95,0x22a84a);frame(-2.2,1.5,-3.55,-1.25,0x22a84a);
 frame(-7.4,18.4,10.6,13.4,0x9a6a3a);
-(function(){const pts=[[1.15,-2.65],[-6,-2.65],[-15,.5]];const dm=new THREE.MeshBasicMaterial({color:0xf2b900});
+(function(){const pts=[[3.9,-13],[3.9,2.2],[-15,2.2],[-15,.5]];const dm=new THREE.MeshBasicMaterial({color:0xf2b900});
   for(let s=0;s<pts.length-1;s++){const a=pts[s],b=pts[s+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.floor(L/1.2);
     for(let i=0;i<n;i++){const t=(i+.5)/n;const m=new THREE.Mesh(new THREE.PlaneGeometry(.6,.14),dm);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.atan2(b[1]-a[1],b[0]-a[0]);m.position.set(a[0]+(b[0]-a[0])*t,.04,a[1]+(b[1]-a[1])*t);scene.add(m);}}
 })();
@@ -413,8 +413,8 @@ const sheetRack=V(1,1.82,11.5), sheetTable=V(-.8,1.07,-7.2);
 scene.add(sheet);
 
 /* pallet for finished sale work */
-box(2.6,.12,1.6,0x9aa3ad,-.35,.06,.3);
-const dnB0=V(-.9,.4,.3), dnPA=V(.1,.32,.3), dnB2=V(.5,.4,.3), dnPP=V(.1,.32,.75);
+box(2.6,.12,1.6,0x9aa3ad,-.35,.06,-2.4);
+const dnB0=V(-.9,.4,-2.4), dnPA=V(.1,.32,-2.4), dnB2=V(.5,.4,-2.4), dnPP=V(.1,.32,-1.95);
 
 /* FG warehouse racks (left): front face toward the north */
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -538,7 +538,7 @@ function applyTheme(){
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
-const labels=[['โต๊ะ Partial',V(5.8,.3,-11)],['โต๊ะขาย',V(5.8,.3,-7.6)],['วางรถเข็น',V(5.8,.3,-2.65)],['งานเสร็จ',V(5.8,.3,.4)],['คลัง FG',V(-15.3,3.4,5.2)],['คลัง Partial',V(12.65,3.4,-8)],['ชั้น Waiting Post',V(5.5,2.5,11.9)]].map(l=>{const d=document.createElement('div');d.className='lbl';d.textContent=l[0];stage.appendChild(d);return {el:d,p:l[1]};});
+const labels=[['โต๊ะงานเก็บ',V(5.8,.3,-10.2)],['โต๊ะขาย',V(5.8,.3,-7.6)],['วางรถเข็น',V(5.8,.3,-14.2)],['งานเสร็จ',V(5.8,.3,-2.4)],['คลัง FG',V(-15.3,3.4,5.2)],['คลัง Partial',V(12.65,3.4,-8)],['ชั้น Waiting Post',V(5.5,2.5,11.9)]].map(l=>{const d=document.createElement('div');d.className='lbl';d.textContent=l[0];stage.appendChild(d);return {el:d,p:l[1]};});
 
 let az=Math.PI/2,el=.62,zoom=1,camT=V(-1,.8,0);
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
@@ -697,7 +697,7 @@ async function saleWeigh(id,piece,sl,serial,grams,pickSpot){
 async function slideCart(id,x,z,ms){const x0=cart.position.x,z0=cart.position.z;let t=0;while(t<1){t+=(await dtf(id))*1000/(ms||900);const k=Math.min(t,1),e=k*k*(3-2*k);cart.position.x=x0+(x-x0)*e;cart.position.z=z0+(z-z0)*e;}}
 const note=t=>{$('now').textContent=t||'';};
 /* voice cues = the real app's wwwroot/sounds/*.wav; a new cue cuts the previous one (like a page change in the app); bin names spelled in Thai like lgCueBin */
-const SND={on:true,q:[],cur:null};
+const SND={on:false,q:[],cur:null};
 function spellThai(x){const w={A:'เอ',B:'บี',C:'ซี',D:'ดี',E:'อี',F:'เอฟ',G:'จี',H:'เอช',I:'ไอ',J:'เจ',K:'เค',L:'แอล',M:'เอ็ม',N:'เอ็น',O:'โอ',P:'พี',Q:'คิว',R:'อาร์',S:'เอส',T:'ที',U:'ยู',V:'วี',W:'ดับเบิลยู',X:'เอ็กซ์',Y:'วาย',Z:'แซด','0':'ศูนย์','1':'หนึ่ง','2':'สอง','3':'สาม','4':'สี่','5':'ห้า','6':'หก','7':'เจ็ด','8':'แปด','9':'เก้า','-':'ขีด','/':'ทับ'};
   return (x||'').toUpperCase().split('').map(c=>w[c]||c.trim()).filter(Boolean).join(' ');}
 function speakBin(bin){try{if(!SND.on||!bin||!('speechSynthesis' in window))return;const sy=speechSynthesis;const v=(sy.getVoices()||[]).find(o=>/^th/i.test(o.lang||''));if(!v)return;
@@ -721,21 +721,21 @@ async function tap(id,sel){
 function place(o,x,y,z,ry){scene.add(o);o.position.set(x,y,z);o.rotation.set(0,ry||0,0);}
 function tint(b,on){(b.userData.rods||[b.userData.body]).forEach(r=>r.material.emissive.set(on?0x0f7a35:0x000000));}
 const H=Math.PI/2;
-const WP=[1,9.4,0], SS=[1.5,-7.6,-H], RZ=[1.5,-11,-H], PICK=[1.15,-2.65,-H], F=[-15,.5,0], RET=[-2.25,-2.65,H], CUP=[-.55,-4.3,0], DN=[1.4,.3,-H], PW=[9.9,-8,H], SCL=[.2,-4.6,-H];
+const WP=[1,9.4,0], SS=[1.5,-7.6,-H], RZ=[1.5,-11,-H], PICK=[3.9,-14.7,0], F=[-15,.5,0], RET=[3.9,-11.3,Math.PI], CUP=[3.9,-11.3,Math.PI], PSALE=V(-.4,1.22,-7.75), DN=[1.4,-2.4,-H], PW=[9.9,-8,H], SCL=[.2,-4.6,-H];
 function setWorld(i){
-  const wp=[[9,6.5,-2.2],SS,SS,SS,PICK,F,F,RET,RET,RET,SS,SS,DN,PW,RZ,DN];
+  const wp=[[9,6.5,-2.2],SS,SS,SS,PICK,F,F,RET,RET,RET,SS,SS,DN,PW,SS,SS];
   const p=wp[i];
   [...W.g.children].filter(c=>c.userData&&c.userData.carried).forEach(c=>{c.userData.carried=false;scene.add(c);});
   W.g.position.set(p[0],0,p[1]);W.heading=p[2];W.g.rotation.y=p[2];W.mode='idle';W.moving=false;
   cartS.attached=(i>=4&&i<=6);
-  if(cartS.attached)place(cart,p[0]+Math.sin(p[2])*1.7,0,p[1]+Math.cos(p[2])*1.7,p[2]);else place(cart,-.55,0,-2.65,-H);
+  if(cartS.attached)place(cart,p[0]+Math.sin(p[2])*1.7,0,p[1]+Math.cos(p[2])*1.7,p[2]);else place(cart,3.9,0,-13,0);
   if(i<=5){place(crate1,crate1Rack.x,crate1Rack.y,crate1Rack.z,0);crate1.scale.set(1,1,1);}
   else{cart.add(crate1);crate1.position.copy(crate1Cart);crate1.rotation.set(0,H,0);crate1.scale.set(.58,1,1);}
   for(let k=0;k<3;k++){
     const mine=k<2;
     if(i<=5)place(B[k],bRack[k].x,bRack[k].y,bRack[k].z,Math.PI);
-    else if(mine?(i>=6&&i<=9):(i>=6&&i<=15)){cart.add(B[k]);B[k].position.copy(bCart[k]);B[k].rotation.set(0,0,0);}
-    else if(mine&&i>=10&&i<=12&&!(k===0&&i>=11))place(B[k],bTable[k].x,bTable[k].y,bTable[k].z,0);
+    else if(mine?(i>=6&&i<=9):(i>=6&&i<=13)){cart.add(B[k]);B[k].position.copy(bCart[k]);B[k].rotation.set(0,0,0);}
+    else if(mine&&i>=10&&i<=12&&!(k===0&&i>=12))place(B[k],bTable[k].x,bTable[k].y,bTable[k].z,0);
     else if(k===0)place(B[0],dnB0.x,dnB0.y,dnB0.z,0);
     else place(B[k],bTable[k].x,bTable[k].y,bTable[k].z,0);
     tint(B[k],false);
@@ -749,7 +749,7 @@ function setWorld(i){
   pieceA.visible=i>=12;pieceB.visible=i>=12;
   if(i===12){place(pieceA,dnPA.x,dnPA.y,dnPA.z);pieceA.add(slip);slip.visible=true;slip.position.set(0,.2,.1);slip.rotation.set(-Math.PI/2,0,0);place(pieceB,pBt.x,pBt.y,pBt.z);}
   else if(i>=13){place(pieceA,dnPA.x,dnPA.y,dnPA.z);pieceA.add(slip);slip.visible=true;slip.position.set(0,.2,.1);slip.rotation.set(-Math.PI/2,0,0);place(pieceB,storeAt.x,storeAt.y,storeAt.z);}
-  if(i<=13)place(pieceP,partLot.x,partLot.y,partLot.z);else if(i>=15)place(pieceP,dnPP.x,dnPP.y,dnPP.z);else place(pieceP,redPos.x,redPos.y,redPos.z);
+  if(i<=13)place(pieceP,partLot.x,partLot.y,partLot.z);else place(pieceP,PSALE.x,PSALE.y,PSALE.z);
   if(i===0){sheet.visible=true;place(sheet,sheetRack.x,sheetRack.y,sheetRack.z,0);sheet.rotation.set(-Math.PI/2,0,H);}
   else if(i<=3){sheet.visible=true;place(sheet,sheetTable.x,sheetTable.y,sheetTable.z,0);sheet.rotation.set(-Math.PI/2,0,H);}
   else sheet.visible=false;
@@ -773,9 +773,9 @@ const STEPS=[
   pgOLS(1,262);note('เทียบรายการที่ 2');await sleep(id,2200);pgOLS(-1,0);note('ตรงทุกรายการ');await sleep(id,700);}},
 {n:'ดูงาน Shop FG แล้วไปจับรถเข็น',tag:['โต๊ะงานขาย → รถเข็น','พนักงาน + ระบบ'],d:'กด tab Shop FG ดูจำนวนมัดของทุกรายการ แล้วไปจับรถเข็น เพื่อ shop FG รอบเดียวทั้งหมด',
  async run(id){pgOLS(-1,0);await sleep(id,500);await tap(id,'.mt [data-t=fg]');pgSFG(0,0);note('รวม 3 มัด');await sleep(id,1500);
-  sheet.visible=false;setMarker(PICK[0],PICK[1]);note('เดินไปจับรถเข็น');await walk(id,W,PICK[0],PICK[1]);await turn(id,W,PICK[2]);cartS.attached=true;W.mode='push';await sleep(id,500);}},
+  sheet.visible=false;setMarker(PICK[0],PICK[1]);note('เดินไปจับรถเข็น');await path(id,W,[[2.4,-9.6],[2.4,-14.7],[PICK[0],PICK[1]]],'walk');await turn(id,W,PICK[2]);cartS.attached=true;W.mode='push';await sleep(id,500);}},
 {n:'เข็นรถไปคลัง FG',tag:['ทางเดิน','พนักงาน'],d:'เข็นรถตามทางเดินสีเหลืองไปที่คลัง FG',
- async run(id){pgSFG(0,0);setMarker(F[0],F[1]);cartS.attached=true;note('เข็นรถไปคลัง FG');await path(id,W,[[-6,-2.65],[F[0],F[1]]],'push',3.4);await turn(id,W,F[2]);W.mode='push';closeOn(()=>V(bRack[0].x,bRack[0].y-.15,bRack[0].z),6,2.6);note('ถึงคลัง FG');await sleep(id,900);}},
+ async run(id){pgSFG(0,0);setMarker(F[0],F[1]);cartS.attached=true;note('เข็นรถไปคลัง FG');await path(id,W,[[3.9,.5],[3.9,2.2],[-13.3,2.2],[F[0],F[1]]],'push',3.4);await turn(id,W,F[2]);W.mode='push';closeOn(()=>V(bRack[0].x,bRack[0].y-.15,bRack[0].z),6,2.6);note('ถึงคลัง FG');await sleep(id,900);}},
 {n:'สแกน FG Bin แล้วสแกน Assy Label ทีละมัด',tag:['คลัง FG','พนักงาน + ระบบ + หัวหน้า'],d:'จอดรถเข็นข้างชั้น เลือกรายการ ระบบพูดบอก Bin ที่ต้องไปหยิบ กดสแกน FG Bin แล้วยิงป้าย Bin ที่ชั้น (Bin ผิดล็อกจอ) จอขึ้น สแกน FG Bin สำเร็จ กดสแกน Assy Label แล้วยิงทีละมัด ใช้ทั้งกล่อง (2 มัด) ก็ยิงสองมัดในกล่องแล้วยกทั้งกล่องไปวางที่รถเข็น ใช้แค่ 1 มัดก็หยิบมัดนั้นออกมายิง ครบรายการขึ้น popup Shop FG เสร็จแล้ว ครบทุกรายการขึ้น Shop FG ครบทุกรายการแล้ว ยิงผิดหรือซ้ำ = NG ล็อกจอ ต้องให้หัวหน้าปลด',
  async run(id){const wrong=$('wrong').checked;const rows=[{i:0,idx:[0,1],bin:'R12-2',b:2,bx:-15.2},{i:1,idx:[2],bin:'R12-3',b:1,bx:-12.2}];
   closeOn(()=>V(-14,1.6,3.2),8,2.6);cartS.attached=false;note('จอดรถเข็นไว้ข้างชั้นก่อน');await slideCart(id,-13.3,1.7,1000);
@@ -816,43 +816,45 @@ const STEPS=[
   }
   camOv=null;setMarker(-13.3,0);note('ไปจับรถเข็นเพื่อเข็นกลับ');await walk(id,W,-13.3,0,'walk',3.4);await turn(id,W,0);
   cartS.attached=true;W.mode='push';await walk(id,W,F[0],F[1],'push',3.0);await turn(id,W,F[2]);W.mode='push';await sleep(id,400);}},
-{n:'เข็นรถกลับมาวางที่เดิม',tag:['ทางเดิน → จุดวางรถเข็น','พนักงาน'],d:'ยกครบทุกรายการแล้ว เข็นรถกลับมาวางที่จุดวางรถเดิม ของยังอยู่บนรถ ไว้หยิบใช้ตอนจัดงาน',
- async run(id){pgSFG(1,1);setMarker(-.55,-2.65);cartS.attached=true;note('เข็นรถกลับ');await path(id,W,[[-9,-2.65],[RET[0],RET[1]]],'push',3.4);W.heading=RET[2];await sleep(id,500);
-  cartS.attached=false;note('วางรถที่จุดเดิม');await spinCart(id,-H);W.mode='idle';}},
+{n:'เข็นรถกลับมาวางที่เดิม',tag:['ทางเดิน → จุดวางรถเข็น (หลังโต๊ะงานเก็บ)','พนักงาน'],d:'ยกครบทุกรายการแล้ว เข็นรถกลับมาจอดที่จุดวางรถหลังโต๊ะงานเก็บ ของยังอยู่บนรถ ไว้หยิบใช้ตอนจัดงาน',
+ async run(id){pgSFG(1,1);setMarker(3.9,-13);cartS.attached=true;note('เข็นรถกลับไปจอดหลังโต๊ะงานเก็บ');await path(id,W,[[-13.3,2.2],[3.9,2.2],[RET[0],RET[1]]],'push',3.4);W.heading=RET[2];await sleep(id,700);
+  cartS.attached=false;note('จอดรถหลังโต๊ะงานเก็บ');await spinCart(id,0);W.mode='idle';}},
 {n:'กด tab จัดเตรียมและดูรายการ',tag:['จุดวางรถเข็น','พนักงาน'],d:'กด tab จัดเตรียม แถวที่ยังรอหยิบ FG เป็นสีเทา กดไม่ได้ ตอนนี้ FG ครบแล้ว',
- async run(id){pgSFG(1,1);setMarker(-.55,-2.65);await sleep(id,600);await tap(id,'.mt [data-t=prep]');pgPrep(0,0);note('จัดทีละรายการ');await sleep(id,2200);}},
+ async run(id){pgSFG(1,1);setMarker(3.9,-13);await sleep(id,600);await tap(id,'.mt [data-t=prep]');pgPrep(0,0);note('จัดทีละรายการ');await sleep(id,2200);}},
 {n:'เลือกรายการที่ 1 ดูรายละเอียด',tag:['จุดวางรถเข็น','พนักงาน + ระบบ'],d:'กดรายการ 17521A170P เห็น FG กี่มัด กี่ชิ้นต่อมัด และ Partial Bin (รายการนี้ไม่มี) สั่ง 3 = 1 มัดเต็ม + 1 ชิ้นจากมัดที่เปิด',
  async run(id){pgPrep(0,0);await sleep(id,500);await tap(id,'.sc[data-row="0"]');layer(prepDetail(0,'สแกน Assy Label',false));cue('scan-assy-label');note('เหลือเศษ 1 ชิ้น');await sleep(id,2800);await tap(id,'.bconfirm');layer('');}},
-{n:'หยิบ FG จากรถไปโต๊ะงานขาย',tag:['รถเข็น → โต๊ะงานขาย','พนักงาน'],d:'เดินไปหยิบมัดของรายการนี้ (2 มัด) จากรถเข็น มาวางที่โต๊ะงานขาย รายการอื่นยังอยู่บนรถ',
- async run(id){pgPrep(0,0);closeFollow(13);setMarker(CUP[0],CUP[1]);note('เดินไปรถเข็น');await path(id,W,[[-2.25,-4.3],[CUP[0],CUP[1]]],'walk');await turn(id,W,CUP[2]);
+{n:'หยิบ FG จากรถไปโต๊ะงานขาย',tag:['รถเข็น → โต๊ะงานขาย','พนักงาน'],d:'เดินไปรถเข็นที่จอดหลังโต๊ะงานเก็บ หยิบมัดของรายการนี้ (2 มัด) มาวางรวมที่โต๊ะงานขาย ให้เห็นของครบตาม Order (สั่ง 3 = 1 มัดเต็ม + 1 ชิ้นจากมัดที่เปิด) รายการอื่นยังอยู่บนรถ',
+ async run(id){pgPrep(0,0);closeFollow(13);setMarker(CUP[0],CUP[1]);note('เดินไปรถเข็นหลังโต๊ะงานเก็บ');await path(id,W,[[CUP[0],CUP[1]]],'walk');await turn(id,W,CUP[2]);
   for(let k=0;k<2;k++){note('หยิบมัดที่ '+(k+1));await grab(id,B[k],V(0,1.25+k*.55,.6));}
-  W.mode='carry';setMarker(SS[0],SS[1]);note('เดินไปโต๊ะงานขาย');await path(id,W,[[2.6,-4.3],[SS[0],SS[1]]],'carry',3.2);await turn(id,W,SS[2]);W.mode='carry';closeOn(TBLA,11);
+  W.mode='carry';setMarker(SS[0],SS[1]);note('ถือมาวางรวมที่โต๊ะงานขาย');await path(id,W,[[3.9,-9.6],[SS[0],SS[1]]],'carry',3.2);await turn(id,W,SS[2]);W.mode='carry';closeOn(TBLA,11);
   for(let k=0;k<2;k++){await drop(id,B[k],bTable[k].clone(),800,.5);await sleep(id,150);}
-  W.mode='idle';note('วางมัดบนโต๊ะแล้ว');await sleep(id,600);}},
-{n:'สแกนงานเต็มมัด',tag:['โต๊ะงานขาย','พนักงาน + ระบบ'],d:'กดสแกน Assy Label เข้าหน้าทำงาน ขายเต็มมัดไม่ต้องชั่ง แค่ยิงป้ายมัดที่ 1 หน้า OK แล้วมี popup จัดเต็มมัดสำเร็จ จากนั้นนำงานเต็มมัดไปวางที่จุดงานเสร็จทันที แล้วค่อยกลับมาจัดงานเศษต่อ',
+  W.mode='idle';note('ของครบตาม Order อยู่บนโต๊ะงานขายแล้ว');await sleep(id,700);}},
+{n:'สแกนงานเต็มมัด',tag:['โต๊ะงานขาย','พนักงาน + ระบบ'],d:'กดสแกน Assy Label เข้าหน้าทำงาน ขายเต็มมัดไม่ต้องชั่ง แค่ยิงป้ายมัดที่ 1 หน้า OK แล้วมี popup จัดเต็มมัดสำเร็จ กดตกลง มัดเต็มวางรอบนโต๊ะงานขายก่อน ยังไม่ต้องยกไปจุดงานเสร็จ',
  async run(id){closeOn(TBLA,11);pgPrep(0,0,prepDetail(0,'สแกน Assy Label',false));await sleep(id,500);await tap(id,'.bconfirm');
   flowPage(0,L1,0,'สแกน Assy Label',fscan('','QTY (ชิ้น)','2'));note('ยิงป้ายมัดที่ 1');await sleep(id,800);
   await scanAt(id,W,B[0].position.clone(),800);flowPage(0,L1,0,'สแกน Assy Label',fscan(S1,'QTY (ชิ้น)','2'));await sleep(id,500);
   layer(okF(''));tint(B[0],true);await sleep(id,1500);
-  flowPage(0,L1,1,'แบ่งงานขาย FG',fscan('','ขาย (QTY)','1'));layer(walkPop('จัดเต็มมัดสำเร็จ','ต่อไปจัดงาน FG (เหลือเศษ)'));cue('to-fg-rest');note('popup คั่นขั้น');await sleep(id,1200);
-  closeFollow(13);note('นำงานเต็มมัดไปวางที่จุดงานเสร็จก่อน แล้วค่อยกดตกลง');await grab(id,B[0],V(0,1.25,.6));W.mode='carry';setMarker(DN[0],DN[1]);await path(id,W,[[SS[0],-4.3],[DN[0],DN[1]]],'carry',3.4);await turn(id,W,DN[2]);W.mode='carry';closeFollow(13);
-  await drop(id,B[0],dnB0.clone(),700,1);W.mode='idle';await sleep(id,500);await tap(id,'.pbtn');layer('');
-  setMarker(SS[0],SS[1]);note('กลับมาจัดงานเศษต่อ');await path(id,W,[[SS[0],-4.3],[SS[0],SS[1]]],'walk',3.4);await turn(id,W,SS[2]);closeOn(TBLA,11);}},
-{n:'สแกนมัดที่เปิด แล้วชั่งที่ Weight Scale',tag:['โต๊ะงานขาย','พนักงาน + ระบบ'],d:'ยิงป้ายมัดที่เปิด (ขายแค่ 1 ชิ้น) หน้า OK แล้วจอขึ้น สแกน Barcode ที่ Weight Scale มี Barcode งานขายอยู่บนจอ ไม่ต้องพิมพ์ใบ แก้มัด วางชิ้นที่จะเก็บไว้โต๊ะฝั่งขวา หยิบชิ้นที่ขาย ยื่นจอ handheld ให้เครื่องสแกนที่คอม Weight Scale ยิง Barcode วางชิ้นบนเครื่องชั่ง เอา Assy Label ที่ออกจากเครื่องพิมพ์ข้างเครื่องชั่งมาติดชิ้นงานขาย แล้วนำไปวางที่จุดงานเสร็จ',
+  flowPage(0,L1,1,'แบ่งงานขาย FG',fscan('','ขาย (QTY)','1'));layer(walkPop('จัดเต็มมัดสำเร็จ','ต่อไปจัดงาน FG (เหลือเศษ)'));cue('to-fg-rest');note('popup จัดเต็มมัดสำเร็จ');await sleep(id,1600);
+  note('มัดเต็มวางรอบนโต๊ะงานขาย กดตกลงแล้วจัดงานเศษต่อ');await tap(id,'.pbtn');layer('');await sleep(id,500);}},
+{n:'สแกนมัดที่เปิด แบ่งเก็บ แล้วชั่งที่ Weight Scale',tag:['โต๊ะงานขาย → โต๊ะงานเก็บ → เครื่องชั่ง → จุดงานเสร็จ','พนักงาน + ระบบ'],d:'ยิงป้ายมัดที่เปิด (ขายแค่ 1 ชิ้น) หน้า OK จอขึ้น สแกน Barcode ที่ Weight Scale แก้มัด แบ่งชิ้นที่จะเก็บไปวางที่โต๊ะงานเก็บ หยิบชิ้นที่ขาย ยื่นจอ handheld ให้เครื่องสแกนที่คอม Weight Scale ยิง Barcode วางชิ้นบนเครื่องชั่ง ติด Assy Label ที่ออกมา แล้วยกงานขายทั้งหมดของรายการนี้ (มัดเต็ม + ชิ้นที่ชั่ง) ไปวางที่จุดงานเสร็จพร้อมกัน',
  async run(id){tint(B[0],true);closeOn(TBLA,11);
   flowPage(0,L1,1,'แบ่งงานขาย FG',fscan('','ขาย (QTY)','1'));note('ยิงป้ายมัดที่เปิด');await sleep(id,700);
   await scanAt(id,W,B[1].position.clone(),800);flowPage(0,L1,1,'แบ่งงานขาย FG',fscan(S2,'ขาย (QTY)','1'));await sleep(id,500);
   layer(okF(''));await sleep(id,1500);layer('');
   {const bp=B[1].position.clone();place(pieceA,bp.x,bp.y-.08,bp.z-.17);place(pieceB,bp.x,bp.y-.08,bp.z+.17);B[1].visible=false;pieceA.visible=pieceB.visible=true;}note('แก้มัดที่เปิด ได้ 2 ชิ้น (แท่ง)');await sleep(id,800);
-  note('แบ่งงาน: ชิ้นที่จะเก็บวางที่โต๊ะฝั่งขวา');await grab(id,pieceB,V(0,1.25,.55));W.mode='carry';await drop(id,pieceB,pBt.clone(),800,.9);W.mode='idle';await sleep(id,300);
-  flowPage(0,L1,1,'สแกน Barcode ที่ Weight Scale',fprint('sale',0,S2,1));cue('print-slip');note('หยิบชิ้นที่ขายไปชั่ง');
+  flowPage(0,L1,1,'สแกน Barcode ที่ Weight Scale',fprint('sale',0,S2,1));cue('print-slip');
+  note('แบ่งเก็บ: ถือชิ้นที่จะเก็บไปวางที่โต๊ะงานเก็บ');await grab(id,pieceB,V(0,1.25,.55));W.mode='carry';setMarker(RZ[0],RZ[1]);await walk(id,W,RZ[0],RZ[1],'carry',3.4);await turn(id,W,RZ[2]);
+  await drop(id,pieceB,pBt.clone(),700,.4);W.mode='idle';note('วางชิ้นที่เก็บไว้ที่โต๊ะงานเก็บ');await sleep(id,400);
+  setMarker(SS[0],SS[1]);await walk(id,W,SS[0],SS[1],'walk',3.4);await turn(id,W,SS[2]);
   await saleWeigh(id,pieceA,slip,S2,'12.4',SS);
-  closeFollow(13);note('หยิบงานขายที่ติด Assy Label ไปวางที่จุดงานเสร็จ');await grab(id,pieceA,V(0,1.25,.6));W.mode='carry';
+  closeFollow(13);note('หยิบชิ้นที่ติด Assy Label แล้ว');await grab(id,pieceA,V(0,1.25,.6));W.mode='carry';
+  setMarker(SS[0],SS[1]);await path(id,W,[[SS[0],-5.0],[SS[0],SS[1]]],'carry',3.4);await turn(id,W,SS[2]);
+  note('ยกมัดเต็มบนโต๊ะงานขายไปด้วย ส่งงานขายของรายการนี้พร้อมกัน');await grab(id,B[0],V(0,1.8,.6));W.mode='carry';
   setMarker(DN[0],DN[1]);await path(id,W,[[SS[0],-4.3],[DN[0],DN[1]]],'carry',3.4);await turn(id,W,DN[2]);W.mode='carry';closeFollow(13);
-  await drop(id,pieceA,dnPA.clone(),700,.4);pieceA.add(slip);slip.position.set(0,.2,.1);slip.rotation.set(-Math.PI/2,0,0);W.mode='idle';note('วางที่จุดงานเสร็จ');await sleep(id,700);}},
-{n:'พิมพ์ QR Partial ที่โต๊ะงาน Partial แล้วเก็บเศษ',tag:['จุดงานเสร็จ → โต๊ะงาน Partial → คลัง Partial','พนักงาน + ระบบ'],d:'เดินไปโต๊ะงาน Partial กดถัดไป จอขึ้น พิมพ์ Partial Label กดปุ่มส้ม พิมพ์ QR Code ออกที่เครื่องพิมพ์เล็กริมโต๊ะ แปะที่ชิ้นเศษ กดถัดไป จอขึ้น ยืนยัน Partial Storage และระบบพูดบอก Bin ที่ต้องเก็บ เดินไปคลัง Partial ยิง QR ที่ชั้น A2 (Bin ผิดล็อกจอ) หน้า OK แล้ว popup จัดเตรียมเสร็จแล้ว วางชิ้นเศษเข้าชั้นแล้วกดตกลง',
+  await drop(id,B[0],dnB0.clone(),700,.8);await drop(id,pieceA,dnPA.clone(),700,.4);pieceA.add(slip);slip.position.set(0,.2,.1);slip.rotation.set(-Math.PI/2,0,0);W.mode='idle';note('วางงานขายที่จุดงานเสร็จ');await sleep(id,700);}},
+{n:'พิมพ์ QR Partial ที่โต๊ะงานเก็บ แล้วเก็บเศษ',tag:['จุดงานเสร็จ → โต๊ะงานเก็บ → คลัง Partial','พนักงาน + ระบบ'],d:'เดินไปโต๊ะงานเก็บ กดถัดไป จอขึ้น พิมพ์ Partial Label กดปุ่มส้ม พิมพ์ QR Code ออกที่เครื่องพิมพ์เล็กริมโต๊ะ แปะที่ชิ้นเศษ กดถัดไป จอขึ้น ยืนยัน Partial Storage และระบบพูดบอก Bin ที่ต้องเก็บ เดินไปคลัง Partial ยิง QR ที่ชั้น A2 (Bin ผิดล็อกจอ) หน้า OK แล้ว popup จัดเตรียมเสร็จแล้ว วางชิ้นเศษเข้าชั้นแล้วกดตกลง',
  async run(id){closeFollow(13);flowPage(0,L1,1,'สแกน Barcode ที่ Weight Scale',fprint('sale',0,S2,1));
-  setMarker(RZ[0],RZ[1]);note('ไปกดถัดไปที่โต๊ะงาน Partial');await path(id,W,[[DN[0],-4.3],[RZ[0],RZ[1]]],'walk',3.6);await turn(id,W,RZ[2]);
+  setMarker(RZ[0],RZ[1]);note('ไปกดถัดไปที่โต๊ะงานเก็บ');await path(id,W,[[DN[0],-4.3],[RZ[0],RZ[1]]],'walk',3.6);await turn(id,W,RZ[2]);
   closeOn(TBLA,11);await sleep(id,500);await tap(id,'.fnext');
   flowPage(0,L1,2,'พิมพ์ Partial Label',fprint('store',0,S2,1,'A2'));cue('split-store');note('พิมพ์ QR Code (Partial Label) เศษ 1 ชิ้น');await sleep(id,1100);await tap(id,'.fpri');
   slip3.visible=true;scene.add(slip3);slip3.rotation.set(-Math.PI/2,0,0);
@@ -861,43 +863,45 @@ const STEPS=[
   await sleep(id,300);await tap(id,'.fnext');
   flowPage(0,L1,2,'ยืนยัน Partial Storage',fbin('A2',''));cue('store-partial','A2');
   closeFollow(13);note('หยิบชิ้นเศษที่แปะ QR แล้วเดินไปคลัง Partial');await grab(id,pieceB,V(0,1.25,.55));W.mode='carry';
-  setMarker(PW[0],PW[1]);await path(id,W,[[PW[0],PW[1]]],'carry',3.8);await turn(id,W,PW[2]);W.mode='carry';
+  setMarker(PW[0],PW[1]);await path(id,W,[[2.2,-9.4],[PW[0],PW[1]]],'carry',3.8);await turn(id,W,PW[2]);W.mode='carry';
   closeOn(qrA2,5.2,4.2);note('ถึงคลัง Partial ยิง QR Code ที่แปะอยู่ที่ชั้น (Bin A2)');await sleep(id,1200);await scanAt(id,W,qrA2.clone(),900);flowPage(0,L1,2,'ยืนยัน Partial Storage',fbin('A2','A2'));await sleep(id,400);layer(okF(''));await sleep(id,1400);
   layer(donePop(PN[0],1,'ขาย 3 ชิ้น · เก็บคืน Partial 1 ชิ้น',false));cue('item-done');note('popup จัดเตรียมเสร็จแล้ว (รายการที่ 1)');await sleep(id,1200);
   note('วางชิ้นเศษเข้าชั้น A2 แล้วกดตกลง');await drop(id,pieceB,storeAt.clone(),900,.4);W.mode='idle';await sleep(id,500);camOv=null;await sleep(id,500);await tap(id,'.pbtn');layer('');
   pgPrep(1,0);await sleep(id,1200);}},
-{n:'รายการที่ 2: เลือกต่อที่คลัง Partial และหยิบ Partial',tag:['คลัง Partial → โซนงาน Partial','พนักงาน + ระบบ'],d:'17521A180P = Partial 1 ชิ้น + FG 1 มัด พนักงานถือ handheld ติดตัว จึงกดเลือกรายการถัดไปได้เลยที่คลัง Partial โดยไม่ต้องเดินกลับโต๊ะ กดไปหยิบจาก Partial ระบบพูดบอก Bin ยิง QR Partial Storage Bin ที่ชั้นก่อน (ผิด Bin ล็อกจอ) ตรงแล้วกดสแกน Partial Label ยิงป้ายที่ชิ้นงาน แล้วนำชิ้นไปวางที่โซนงาน Partial',
+{n:'รายการที่ 2 (งานผสม): หยิบ Partial ก่อน แล้วหยิบ FG มารวมที่โต๊ะงานขาย',tag:['คลัง Partial → โต๊ะงานขาย → รถเข็น → โต๊ะงานขาย','พนักงาน + ระบบ'],d:'17521A180P = Partial 1 ชิ้น + FG 1 มัด งานผสมต้องหยิบ Partial ก่อนเสมอ ถือ handheld ติดตัวจึงกดเลือกรายการได้เลยที่คลัง Partial กดไปหยิบจาก Partial ยิง QR Partial Storage Bin ที่ชั้นก่อน (ผิด Bin ล็อกจอ) แล้วยิง Partial Label ที่ชิ้นงาน นำชิ้นมาวางที่โต๊ะงานขาย แล้วไปหยิบ FG 1 มัดจากรถเข็นมาวางรวม ให้เห็นของครบตาม Order 3 ชิ้น',
  async run(id){pgPrep(1,0);note('ถือ handheld ติดตัว ดูรายการถัดไปได้เลย ไม่ต้องกลับไปที่โต๊ะ');await sleep(id,800);
-  await tap(id,'.sc[data-row="1"]');layer(prepDetail(1,'ไปหยิบจาก Partial',true));cue('pick-partial','B1');note('ต้องหยิบ Partial ก่อน ระบบบอก Bin B1');await sleep(id,2200);await tap(id,'.bconfirm');
+  await tap(id,'.sc[data-row="1"]');layer(prepDetail(1,'ไปหยิบจาก Partial',true));cue('pick-partial','B1');note('งานผสม ต้องหยิบ Partial ก่อน ระบบบอก Bin B1');await sleep(id,2200);await tap(id,'.bconfirm');
   layer(scanWait('สแกน Partial Storage Bin','B1','P/N '+PN[1],'#EA580C'));note('อยู่ที่คลัง Partial อยู่แล้ว หยิบ Partial ต่อได้เลย');
   closeOn(qrB1,5.2,4.2);note('ยิง QR Partial Storage Bin ที่แปะอยู่ที่ชั้น (Bin B1)');await sleep(id,1200);await scanAt(id,W,qrB1.clone(),900);layer(okF(''));await sleep(id,1100);
   layer(binPass('สแกน Partial Bin สำเร็จ','B1',PN[1],'สแกน Partial Label',true));cue('scan-partial-label');note('Bin ตรง กดสแกน Partial Label');await sleep(id,1300);await tap(id,'.bp');
   layer(scanWait('สแกน Partial Label','','P/N '+PN[1]));note('ยิงป้าย Partial Label ที่ชิ้นงาน');await sleep(id,600);await scanAt(id,W,partLot.clone(),800);
   layer(walkPop('สแกนสำเร็จ','นำชิ้นงานไปวางที่โต๊ะจัดงาน'));cue('pick-ok');await sleep(id,1100);camOv=null;
   note('หยิบ Partial 1 ชิ้น');await grab(id,pieceP,V(0,1.25,.55));W.mode='carry';
-  setMarker(RZ[0],RZ[1]);note('นำไปวางที่โซนงาน Partial ก่อน แล้วค่อยกดตกลง');await walk(id,W,RZ[0],RZ[1],'carry',3.8);await turn(id,W,RZ[2]);W.mode='carry';
-  await drop(id,pieceP,redPos.clone(),800,.9);W.mode='idle';note('วางที่โซนงาน Partial');await sleep(id,500);await tap(id,'.pbtn');flowPage(1,L2,0,'งานขาย Partial',fscan('','ขาย (QTY)','1'));note('กดตกลงแล้วเข้าหน้างานขาย Partial');await sleep(id,700);}},
-{n:'ขาย Partial ชั่งที่ Weight Scale',tag:['โซนงาน Partial → เครื่องชั่ง → จุดงานเสร็จ','พนักงาน + ระบบ'],d:'ยิงป้าย Partial ยืนยันขาย หน้า OK จอขึ้น สแกน Barcode ที่ Weight Scale (ไม่ต้องพิมพ์ใบ) หยิบชิ้นไปยื่นจอให้เครื่องสแกนที่คอมยิง Barcode วางชิ้นบนเครื่องชั่ง ติด Assy Label ที่ออกมา กดถัดไป ขึ้น popup จัดงานเศษเสร็จแล้ว / เข้าสู่ขั้นตอนจัดงาน FG นำชิ้นที่ขายไปวางที่จุดงานเสร็จเลย แล้วกดตกลง',
+  setMarker(SS[0],SS[1]);note('นำ Partial มาวางที่โต๊ะงานขาย');await walk(id,W,SS[0],SS[1],'carry',3.8);await turn(id,W,SS[2]);W.mode='carry';closeOn(TBLA,11);
+  await drop(id,pieceP,PSALE.clone(),800,.6);W.mode='idle';await sleep(id,400);await tap(id,'.pbtn');flowPage(1,L2,0,'งานขาย Partial',fscan('','ขาย (QTY)','1'));note('กดตกลงแล้วเข้าหน้างานขาย Partial');await sleep(id,700);
+  closeFollow(13);setMarker(CUP[0],CUP[1]);note('ไปหยิบ FG 1 มัดที่รถเข็นหลังโต๊ะงานเก็บ มาวางรวม');await path(id,W,[[3.9,-9.6],[CUP[0],CUP[1]]],'walk',3.8);await turn(id,W,CUP[2]);
+  await grab(id,B[2],V(0,1.25,.6));W.mode='carry';setMarker(SS[0],SS[1]);await path(id,W,[[3.9,-9.6],[SS[0],SS[1]]],'carry',3.4);await turn(id,W,SS[2]);W.mode='carry';closeOn(TBLA,11);
+  await drop(id,B[2],bTable[2].clone(),800,.5);W.mode='idle';note('ของครบตาม Order: Partial 1 + FG 2 = 3 ชิ้น อยู่บนโต๊ะงานขาย');await sleep(id,900);}},
+{n:'ขาย Partial ชั่งที่ Weight Scale',tag:['โต๊ะงานขาย → เครื่องชั่ง → โต๊ะงานขาย','พนักงาน + ระบบ'],d:'ยิงป้าย Partial ยืนยันขาย หน้า OK จอขึ้น สแกน Barcode ที่ Weight Scale หยิบชิ้นไปยื่นจอให้เครื่องสแกนที่คอมยิง Barcode วางชิ้นบนเครื่องชั่ง ติด Assy Label ที่ออกมา กดถัดไป ขึ้น popup จัดงานเศษเสร็จแล้ว / เข้าสู่ขั้นตอนจัดงาน FG นำชิ้นกลับมาวางรวมที่โต๊ะงานขาย แล้วกดตกลง',
  async run(id){closeOn(TBLA,11);flowPage(1,L2,0,'งานขาย Partial',fscan('','ขาย (QTY)','1'));cue('split-sale');note('ยิงป้าย Partial ยืนยันขาย');await sleep(id,800);
-  await scanAt(id,W,redPos.clone(),800);flowPage(1,L2,0,'งานขาย Partial',fscan(S3,'ขาย (QTY)','1'));await sleep(id,500);
+  await scanAt(id,W,PSALE.clone(),800);flowPage(1,L2,0,'งานขาย Partial',fscan(S3,'ขาย (QTY)','1'));await sleep(id,500);
   layer(okF(''));await sleep(id,1400);layer('');
   flowPage(1,L2,0,'สแกน Barcode ที่ Weight Scale',fprint('sale',1,S3,1));cue('print-slip');note('ชิ้นที่ขายต้องชั่งก่อน');
-  await saleWeigh(id,pieceP,slip2,S3,'8.6',RZ);
+  await saleWeigh(id,pieceP,slip2,S3,'8.6',SS);
   await sleep(id,300);await tap(id,'.fnext');
   flowPage(1,L2,1,'สแกน Assy Label',fscan('','QTY (ชิ้น)','2'));
   layer(walkPop('จัดงานเศษเสร็จแล้ว','เข้าสู่ขั้นตอนจัดงาน FG'));cue('to-fg');note('กดถัดไป ขึ้น popup จัดงานเศษเสร็จแล้ว');await sleep(id,1600);
-  closeFollow(13);note('นำชิ้นที่ขายแล้ว (ติด Assy Label) ไปวางที่จุดงานเสร็จ แล้วค่อยกดตกลง');await grab(id,pieceP,V(0,1.25,.55));W.mode='carry';setMarker(DN[0],DN[1]);await path(id,W,[[SS[0],-4.3],[DN[0],DN[1]]],'carry',3.4);await turn(id,W,DN[2]);W.mode='carry';closeFollow(13);
-  await drop(id,pieceP,dnPP.clone(),700,.6);W.mode='idle';
+  closeFollow(13);note('นำชิ้นที่ติด Assy Label กลับมาวางรวมที่โต๊ะงานขาย แล้วค่อยกดตกลง');await grab(id,pieceP,V(0,1.25,.55));W.mode='carry';setMarker(SS[0],SS[1]);await path(id,W,[[SS[0],-5.0],[SS[0],SS[1]]],'carry',3.4);await turn(id,W,SS[2]);W.mode='carry';closeOn(TBLA,11);
+  await drop(id,pieceP,PSALE.clone(),700,.5);W.mode='idle';
   await sleep(id,400);await tap(id,'.pbtn');layer('');}},
-{n:'จัดงาน FG รายการที่ 2 และจบงาน',tag:['รถเข็น → โต๊ะงานขาย → จุดงานเสร็จ','พนักงาน + ระบบ'],d:'หยิบ FG 1 มัดจากรถมายิงป้ายที่โต๊ะงานขาย (ไม่ต้องชั่ง) ขึ้น popup จัดเตรียมงานครบทุกรายการ ส่งงานไปจุดงานเสร็จ หน้าประวัติขึ้น จัดเสร็จแล้ว',
- async run(id){closeFollow(13);flowPage(1,L2,1,'สแกน Assy Label',fscan('','QTY (ชิ้น)','2'));setMarker(CUP[0],CUP[1]);note('จากจุดงานเสร็จ เดินไปหยิบมัดที่รถเข็นเลย');await path(id,W,[[DN[0],-4.3],[CUP[0],CUP[1]]],'walk',4);await turn(id,W,CUP[2]);
-  await grab(id,B[2],V(0,1.25,.6));W.mode='carry';setMarker(SS[0],SS[1]);await path(id,W,[[2.6,-4.3],[SS[0],SS[1]]],'carry',3.4);await turn(id,W,SS[2]);W.mode='carry';
-  await drop(id,B[2],bTable[2].clone(),800,.5);W.mode='idle';closeOn(TBLA,11);
-  note('ยิงป้าย FG');await sleep(id,400);await scanAt(id,W,B[2].position.clone(),800);flowPage(1,L2,1,'สแกน Assy Label',fscan(S4,'QTY (ชิ้น)','2'));await sleep(id,500);
+{n:'สแกน FG รายการที่ 2 แล้วส่งงานทั้งหมดไปจุดงานเสร็จ',tag:['โต๊ะงานขาย → จุดงานเสร็จ','พนักงาน + ระบบ'],d:'ยิงป้าย FG ที่วางรออยู่บนโต๊ะงานขาย (ขายเต็มมัด ไม่ต้องชั่ง) ขึ้น popup จัดเตรียมงานครบทุกรายการ แล้วยกงานขายทั้งหมดของรายการนี้ (FG + Partial ที่ติด Assy Label) ไปวางที่จุดงานเสร็จพร้อมกัน หน้าประวัติขึ้น จัดเสร็จแล้ว',
+ async run(id){closeOn(TBLA,11);flowPage(1,L2,1,'สแกน Assy Label',fscan('','QTY (ชิ้น)','2'));
+  note('ยิงป้าย FG ที่วางรออยู่บนโต๊ะงานขาย');await sleep(id,700);await scanAt(id,W,B[2].position.clone(),800);flowPage(1,L2,1,'สแกน Assy Label',fscan(S4,'QTY (ชิ้น)','2'));await sleep(id,500);
   layer(okF(''));tint(B[2],true);await sleep(id,1500);
   pgPrep(1,1,donePop(PN[1],2,'ขาย 3 ชิ้น (Partial 1 + FG 2)',true));cue('order-done');note('popup จัดเตรียมงานครบทุกรายการแล้ว');await sleep(id,1500);
-  note('ส่งงานไปจุดงานเสร็จ แล้วค่อยกดตกลง');await grab(id,B[2],V(0,1.25,.6));W.mode='carry';setMarker(DN[0],DN[1]);await path(id,W,[[SS[0],-4.3],[DN[0],DN[1]]],'carry',3.4);await turn(id,W,DN[2]);W.mode='carry';closeFollow(13);
-  await drop(id,B[2],dnB2.clone(),700,1);W.mode='idle';
+  note('ยกงานขายทั้งหมดของรายการนี้ไปจุดงานเสร็จพร้อมกัน แล้วค่อยกดตกลง');await grab(id,B[2],V(0,1.25,.6));await grab(id,pieceP,V(0,1.8,.6));W.mode='carry';
+  setMarker(DN[0],DN[1]);await path(id,W,[[SS[0],-4.3],[DN[0],DN[1]]],'carry',3.4);await turn(id,W,DN[2]);W.mode='carry';closeFollow(13);
+  await drop(id,B[2],dnB2.clone(),700,1);await drop(id,pieceP,dnPP.clone(),700,.6);W.mode='idle';
   await sleep(id,400);await tap(id,'.pbtn');layer('');
   pgPrep(1,1);note('ยังอยู่หน้ารายการ (ดูอย่างเดียว)');await sleep(id,1800);
   pgHist();note('หน้าประวัติ: จัดเสร็จแล้ว');await sleep(id,2000);}}
@@ -952,7 +956,7 @@ $('bPrev').addEventListener('click',()=>play(Math.max(0,cur-1)));
 $('bNext').addEventListener('click',()=>play(Math.min(STEPS.length-1,cur+1)));
 $('bPlay').addEventListener('click',()=>{if(finished){play(0);return;}paused=!paused;
   if(SND.cur){try{paused?SND.cur.pause():SND.cur.play().catch(()=>{});}catch(e){}}else if(!paused&&SND.q.length)sndNext();ui();});
-$('bSnd').addEventListener('click',()=>{SND.on=!SND.on;if(!SND.on)sndStop();const b=$('bSnd');b.setAttribute('aria-pressed',SND.on);b.textContent=SND.on?'🔊 เสียง':'🔇 ปิดเสียง';});
+$('bSnd').addEventListener('click',()=>{SND.on=!SND.on;if(!SND.on)sndStop();const b=$('bSnd');b.setAttribute('aria-pressed',SND.on);b.textContent=SND.on?'🔊':'🔇';b.title=SND.on?'ปิดเสียง':'เปิดเสียงพูดของระบบ';});
 $('wrong').addEventListener('change',e=>{if(e.target.checked){paused=false;play(5);}});
 $('sp').addEventListener('change',e=>{speedMul=parseFloat(e.target.value);});
 
